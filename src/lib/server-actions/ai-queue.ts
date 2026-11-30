@@ -6,6 +6,7 @@ import {
   logQueueEvent,
   processNextQueueItem,
   triggerQueueProcessor,
+  scheduleWakeForDelayedJobs,
 } from "@/lib/ai/marking-queue";
 
 export async function readAiMarkingQueueAction() {
@@ -143,6 +144,8 @@ export async function processQueueAction() {
     // If there's more, trigger the background processor
     if (result.remaining > 0) {
       void triggerQueueProcessor();
+    } else {
+      await scheduleWakeForDelayedJobs();
     }
 
     revalidatePath("/ai-queue");

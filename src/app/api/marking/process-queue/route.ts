@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import {
   logQueueEvent,
+  logTriggerResponse,
+  scheduleWakeForDelayedJobs,
   processNextQueueItem,
   pruneCompletedQueueItems,
   recoverStuckItems,
@@ -13,8 +15,12 @@ export async function POST(request: Request) {
   const authHeader = request.headers.get("Authorization");
 
   if (!secret || authHeader !== `Bearer ${secret}`) {
+    console.warn(
+      `[api/marking/process-queue] Refused (401): ${!secret ? "MARKING_QUEUE_SECRET is not set" : authHeader ? "wrong secret" : "no Authorization header"}`,
+    );
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  console.log("[api/marking/process-queue] Processor started");
 
   let remaining = 0;
   try {
@@ -29,6 +35,9 @@ export async function POST(request: Request) {
     // 3. Process batch
     const result = await processNextQueueItem();
     remaining = result.remaining;
+    console.log(`[api/marking/process-queue] Processed ${result.processed}, ${remaining} remaining`);
+    // Nothing due now: come back when a delayed job is (a self-chain covers the rest).
+    if (remaining === 0) await scheduleWakeForDelayedJobs();
 
     return NextResponse.json({
       success: true,
@@ -78,7 +87,9 @@ export async function POST(request: Request) {
         headers: {
           Authorization: `Bearer ${secret}`,
         },
-      }).catch((err) => console.error("Failed to self-chain:", err));
+      })
+        .then((response) => logTriggerResponse("self-chain", response))
+        .catch((err) => console.error("Failed to self-chain:", err));
     }
   }
 }

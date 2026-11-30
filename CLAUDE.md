@@ -294,7 +294,13 @@ teacher. Existing sketch-render activities still render, still accept pupil work
 and still appear in reports; and the type stays selectable when editing an
 activity that already uses it, so opening one does not silently rewrite its type
 on save. Flip the flag to revive — nothing else needs changing.
-- `src/lib/ai/marking-queue.ts` — claim, fan out, call, apply, resolve
+- `src/lib/ai/marking-queue.ts` — claim, fan out, call, apply, resolve. Every
+  trigger comes from new work, so when a run finds nothing due but a job waits
+  for a later `process_after` (a teacher's file change waits 120 s), the route
+  sets one timer for it (`scheduleWakeForDelayedJobs`, capped at 15 minutes);
+  without it such a job waited for an unrelated save. The trigger logs the
+  status it gets back, and a run that claims nothing logs why each open job
+  was not taken. Tests: `tests/ai/queue-wake.check.ts`.
 - `src/lib/ai/apply-ai-mark.ts` — applies a result; **returns `ok:false` for
   permanent problems rather than throwing**, so callers must check it or the job
   resolves and the submission is stranded in `marking`

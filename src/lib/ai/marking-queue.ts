@@ -593,7 +593,13 @@ export async function processNextQueueItem() {
   const claimed = [...(rows as any[]), ...(revClaimed as any[])];
 
   if (claimed.length === 0) {
+    await logUnclaimedJobs();
     return { processed: 0, remaining: 0 };
+  }
+  for (const item of claimed) {
+    console.log(
+      `[marking-queue] Claimed ${item.job_type ?? "ai_mark"} job ${item.job_id} (submission ${item.submission_id}${item.question_id ? `, question ${item.question_id}` : ""}, attempt ${Number(item.attempts) + 1})`,
+    );
   }
 
   // The submission claim already transitioned its job rows to 'processing'.
@@ -1340,13 +1346,94 @@ export async function triggerQueueProcessor(baseUrl?: string) {
   const url = `${effectiveBaseUrl}/api/marking/process-queue`;
   console.log(`[marking-queue] Triggering processor at: ${url}`);
 
-  // Fire and forget
+  // Fire and forget, but say what came back: a refused or failed call (401,
+  // a proxy's 403 or 502) used to vanish without a trace.
   void fetch(url, {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${secret}`,
     },
-  }).catch((err) => console.error("[marking-queue] Trigger failed:", err));
+  })
+    .then((response) => logTriggerResponse("trigger", response))
+    .catch((err) => console.error("[marking-queue] Trigger failed:", err));
+}
+
+/** One log line for a call to the queue processor: its status, and the start of the body when it failed. */
+export async function logTriggerResponse(kind: "trigger" | "self-chain", response: Response): Promise<void> {
+  if (response.ok) {
+    console.log(`[marking-queue] Processor ${kind} answered ${response.status}`);
+    return;
+  }
+  const body = await response.text().catch(() => "");
+  console.error(`[marking-queue] Processor ${kind} answered ${response.status}: ${body.replace(/\s+/g, " ").slice(0, 200)}`);
+}
+
+// The longest a wake for a delayed job is set ahead; a job due later is
+// picked up by the wake set when that one fires, or by any trigger before it.
+const MAX_WAKE_DELAY_MS = 15 * 60 * 1000
+const WAKE = Symbol.for("dino.markingQueueWake")
+
+/**
+ * When the queue has nothing due but jobs wait for a later process_after
+ * (a teacher's file change, a debounced save), trigger the processor once the
+ * earliest is due. Every trigger otherwise comes from new work, so a job that
+ * was not due when the last one ran waited for an unrelated save. One timer
+ * per server process; an earlier wake replaces a later one.
+ */
+export async function scheduleWakeForDelayedJobs(): Promise<void> {
+  const { rows } = await query<{ due: Date | null }>(
+    `select min(due) as due from (
+       select j.process_after as due from external_jobs j
+         join submissions s on s.submission_id = j.payload->>'submissionId'
+        where j.job_type = any($1::text[]) and j.status = 'pending' and j.process_after > now()
+          and j.attempts < j.max_attempts and s.mark_status in ('waiting', 'marking')
+       union all
+       select j.process_after from external_jobs j
+         join revision_answers r on r.answer_id = (j.payload->>'submissionId')::uuid
+        where j.job_type = 'ai_mark' and j.status = 'pending' and j.payload->>'assignmentId' = 'revision'
+          and r.status = 'pending_marking' and j.process_after > now() and j.attempts < j.max_attempts
+     ) delayed`,
+    [SUBMISSION_JOB_TYPES],
+  )
+  const due = rows[0]?.due
+  if (!due) return
+  const at = Math.min(new Date(due).getTime() + 1000, Date.now() + MAX_WAKE_DELAY_MS)
+  const holder = globalThis as unknown as Record<symbol, { at: number; timer: ReturnType<typeof setTimeout> } | undefined>
+  const current = holder[WAKE]
+  if (current && current.at <= at) return
+  if (current) clearTimeout(current.timer)
+  const timer = setTimeout(() => {
+    holder[WAKE] = undefined
+    void triggerQueueProcessor()
+  }, Math.max(0, at - Date.now()))
+  timer.unref?.()
+  holder[WAKE] = { at, timer }
+  console.log(`[marking-queue] Wake set for ${new Date(at).toISOString()}: a delayed job is due then`)
+}
+
+// Nothing was claimed: say why any open job was not, so a stalled queue is
+// visible in the container log (one line, only when there are open jobs).
+async function logUnclaimedJobs(): Promise<void> {
+  const { rows } = await query<{ reason: string; jobs: string }>(
+    `select case
+              when s.submission_id is null then 'no submission'
+              when j.status = 'processing' and exists (select 1 from model_batch_items b where b.job_id = j.job_id) then 'parked for a batch'
+              when j.status = 'processing' then 'processing'
+              when j.attempts >= j.max_attempts then 'no attempts left'
+              when j.process_after > now() then 'waiting until ' || to_char(j.process_after at time zone 'UTC', 'HH24:MI:SS') || ' UTC'
+              when s.mark_status is null or s.mark_status not in ('waiting', 'marking') then 'submission mark_status ' || coalesce(s.mark_status, 'null')
+              else 'claimable'
+            end as reason,
+            count(*)::text as jobs
+       from external_jobs j
+       left join submissions s on s.submission_id = j.payload->>'submissionId'
+      where j.job_type = any($1::text[]) and j.status in ('pending', 'processing')
+        and coalesce(j.payload->>'assignmentId', '') <> 'revision'
+      group by 1`,
+    [SUBMISSION_JOB_TYPES],
+  );
+  if (rows.length === 0) return;
+  console.log(`[marking-queue] Nothing claimed; open jobs: ${rows.map((row) => `${row.jobs} ${row.reason}`).join(", ")}`);
 }
 
 export async function pruneCompletedQueueItems() {
