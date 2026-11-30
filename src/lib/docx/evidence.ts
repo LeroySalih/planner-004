@@ -12,7 +12,9 @@
 // "1 (a)", "1(a)", "Task 1a", "Question S1", "S1:"), and it is either
 // Heading-styled, at most 120 characters, or the label is followed by ":",
 // "-", "–", "—", "." or ")". "1a" never matches "1aa" and "S1" never matches
-// "S10". Text after the label on the heading line is answer text. Only the
+// "S10". A label given with a title ("1  Create a form") must be followed by
+// the title's words, with any spacing or punctuation between them. Text after
+// the label (and title) on the heading line is answer text. Only the
 // first heading for a label counts; a later one is ordinary text.
 //
 // Content before the first heading, and content after a Heading-styled
@@ -496,14 +498,37 @@ function escapeRegExp(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
+// A heading given with a title after its label ("1  Create a form", "Task 6
+// Query 1 – one table"): the words up to the first one with a digit are the
+// label, the rest the title, when the title has a word of two or more letters.
+// "1 (a)", "Task 1a" and "B4(a)(2)" have no title.
+function splitTitle(label: string): { stem: string; title: string[] } | null {
+  const words = label.normalize("NFKC").trim().split(/\s+/)
+  const at = words.findIndex((word) => /\d/.test(word))
+  if (at < 0) return null
+  const title = words.slice(at + 1).map(labelKey).filter((word) => word !== "")
+  if (!title.some((word) => /[a-z]{2}/.test(word))) return null
+  return { stem: words.slice(0, at + 1).join(" "), title }
+}
+
+// The key of the label itself, without a title: what a sub-part extends.
+function labelStem(label: string) {
+  return labelKey(splitTitle(label)?.stem ?? label)
+}
+
 // "1a" → 1, a with optional spacing, dots and brackets between; "S10" → s, 10.
-// Each joint between parts is captured, to tell "1(a)" from "1. A".
+// Each joint between parts is captured, to tell "1(a)" from "1. A". A title's
+// words follow with any spacing or punctuation between them ("1 Create a
+// form", "6 Query 1 - one table"); those gaps are not joints.
 function labelMatcher(label: string): LabelMatcher | null {
   const key = labelKey(label)
-  const parts = key.match(/[a-z]+|[0-9]+/g)
+  const split = splitTitle(label)
+  const parts = labelKey(split?.stem ?? label).match(/[a-z]+|[0-9]+/g)
   if (!parts) return null
+  const lead = "^(?:(?:task|question|part|q)\\s*[.:#]?\\s*)?[(\\[]?\\s*"
   const body = parts.map(escapeRegExp).join("([\\s.]*[(\\[]?\\s*)")
-  const pattern = new RegExp(`^(?:(?:task|question|part|q)\\s*[.:#]?\\s*)?[(\\[]?\\s*${body}\\s*[)\\]]?(?![a-z0-9])`, "i")
+  const end = split ? `[^a-z0-9]+${split.title.map(escapeRegExp).join("[^a-z0-9]+")}` : "\\s*[)\\]]?"
+  const pattern = new RegExp(`${lead}${body}${end}(?![a-z0-9])`, "i")
   return { label, key, pattern, joints: parts.length - 1 }
 }
 
@@ -812,7 +837,7 @@ export async function readEvidenceDocument(
     }
 
     // A template heading for a task no question names ends the section.
-    if (!match && current.label !== null && endsSection(block, template, labelKey(current.label))) {
+    if (!match && current.label !== null && endsSection(block, template, labelStem(current.label))) {
       current = { level: null, bucket: unplaced, label: null }
     }
 

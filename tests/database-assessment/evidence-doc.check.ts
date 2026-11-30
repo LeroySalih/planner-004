@@ -71,6 +71,22 @@ async function main() {
     JSON.stringify(b.sections[0]?.text))
   check('…and ends at B2', !/One-to-many/.test(b.sections[0]?.text ?? ''), JSON.stringify(b.sections[0]?.text))
 
+  // ---- Headings given with their titles, as the six database assessments
+  // give them ("1  Create a form", two spaces; the document has one). The
+  // title's spaces once broke the match: every task heading was missing and
+  // every picture unplaced.
+  const TITLED = ['1  Create a form', '2  Add a record using the form', '3  Add a record in datasheet view', '4  Sort a table',
+    '5  Create a tabular form', '6  Query 1 – one table', '7  Query 2 – linked tables', '8  Create a report', '9  Create a columnar report']
+  const titled = await readEvidenceDocument(answer, { headings: [...TITLED, ...TEXT_HEADINGS], templateParagraphs })
+  check('titled headings: none missing', titled.missingHeadings.length === 0, titled.missingHeadings.join(','))
+  const titledPictures = TITLED.map((label) => titled.sections.find((s) => s.label === label)?.images.length ?? -1)
+  check('titled headings: pictures 3,1,1,1,2,2,2,2,1', titledPictures.join(',') === EXPECTED_PICTURES.join(','), titledPictures.join(','))
+  check('titled headings: no picture unplaced', titled.unplaced.images.length === 0, String(titled.unplaced.images.length))
+  const blank = await readEvidenceDocument(template, { headings: TITLED, templateParagraphs })
+  check('titled headings: the blank template has them all', blank.missingHeadings.length === 0, blank.missingHeadings.join(','))
+  const other = await readEvidenceDocument(answer, { headings: ['1  Create a report', '6  Query 2 – one table'], templateParagraphs })
+  check('a title that differs is not that heading', other.missingHeadings.length === 2, JSON.stringify(other.missingHeadings))
+
   // ---- Without a template no template heading is known: today's behaviour.
   const bare = await readEvidenceDocument(answer, { headings: ['1', '6'] })
   check('without a template section 1 runs on to 6', bare.sections.find((s) => s.label === '1')?.images.length === 3 + 1 + 1 + 1 + 2,

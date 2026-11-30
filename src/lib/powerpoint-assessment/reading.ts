@@ -113,7 +113,7 @@ export const READER_VERSION = "powerpoint-reader-2"
 /** The database reader's part of an accdb file's cache key: bump when src/lib/accdb's output changes. */
 export const DATABASE_READER_VERSION = "database-reader-1"
 /** The evidence document reader's part of a .docx file's cache key: bump when src/lib/docx/evidence.ts's output changes. */
-export const EVIDENCE_DOC_READER_VERSION = "evidence-doc-reader-2"
+export const EVIDENCE_DOC_READER_VERSION = "evidence-doc-reader-3"
 /** Characters of a PDF's text kept. */
 export const PDF_TEXT_MAX_CHARS = 20_000
 /** A PDF larger than this is not read: the marker takes no larger (MARK_MAX_PDF_BYTES, marking.ts). */

@@ -10,7 +10,14 @@ import { completeAssessmentQuestionMark, setAssessmentQuestions, setTeacherQuest
 import { DATABASE_MARK_SYSTEM } from '@/lib/database-assessment/marking-text'
 import { LESSONS_BUCKET, handInPowerPointAssessment, storePracticalFile } from '@/lib/powerpoint-assessment/files'
 import { runPowerPointMarkJob, runPowerPointReadJob } from '@/lib/powerpoint-assessment/jobs'
-import { MARK_TEXT, POWERPOINT_MARK_SYSTEM, buildPowerPointMarkPrompt } from '@/lib/powerpoint-assessment/marking'
+import {
+  MARK_TEXT,
+  POWERPOINT_MARK_SYSTEM,
+  buildPowerPointMarkPrompt,
+  finishPowerPointQuestionMark,
+  isNotAHoldReason,
+  type PowerPointMarkContext,
+} from '@/lib/powerpoint-assessment/marking'
 import { defaultDatabaseAssessmentBody } from '@/lib/practical-assessment/types'
 import { createLocalStorageClient } from '@/lib/storage/local-storage'
 import { restoreBatchSwitch, turnBatchSwitchOff } from '../ai/batch-switch'
@@ -28,7 +35,9 @@ import { restoreBatchSwitch, turnBatchSwitchOff } from '../ai/batch-switch'
 // pupil file name and no unplaced Name line reach the model or the job rows;
 // the marker's note is stored as marker_evidence, ai_awarded is set, and a
 // teacher's row is never overwritten. Also: a PowerPoint prompt built with no
-// evidenceNames still names "slide number, file or EVIDENCE heading".
+// evidenceNames still names "slide number, file or EVIDENCE heading". No
+// hold_for_teacher for a database (its report has no UNKNOWN): not in the
+// prompt or the schema, and a reply that sends one anyway is marked as usual.
 // Creates its own unit, lesson, activity, class and pupil, and removes them.
 // Run with DATABASE_URL set (and MARKING_QUEUE_SECRET empty):
 //   npx tsx tests/database-assessment/marking.check.ts
@@ -184,6 +193,55 @@ async function main() {
   })
   check('a PowerPoint prompt with no evidenceNames names "slide number, file or EVIDENCE heading"',
     pptPrompt.includes('naming the evidence (slide number, file or EVIDENCE heading).'))
+  check('MARK_TEXT: PowerPoint offers hold_for_teacher, a database does not',
+    MARK_TEXT['powerpoint-assessment'].holdForUnknown && !MARK_TEXT['database-assessment'].holdForUnknown)
+  check('a PowerPoint prompt still offers hold_for_teacher', pptPrompt.includes('hold_for_teacher'))
+  const dbPrompt = buildPowerPointMarkPrompt({
+    question: { label: 'D1', questionText: 'Q', maxMarks: 1, markScheme: 'MS' },
+    criteria: [{ successCriteriaId: 'sc', description: 'd', allocation: 1 }],
+    instructions: null,
+    blocks: [],
+    attachmentLabels: [],
+    holdForUnknown: false,
+  })
+  check('a database prompt never mentions hold_for_teacher', !dbPrompt.includes('hold_for_teacher'), dbPrompt.slice(-400))
+  check('the database system prompt never mentions hold_for_teacher', !DATABASE_MARK_SYSTEM.includes('hold_for_teacher'))
+  for (const reason of ['placeholder', 'Placeholder.', 'Not applicable - no value needed here was UNKNOWN; removing this key']) {
+    check(`isNotAHoldReason: "${reason}"`, isNotAHoldReason(reason))
+  }
+  const context = (holdForUnknown: boolean): PowerPointMarkContext => ({
+    provider: 'anthropic',
+    model: 'stub',
+    system: '',
+    prompt: '',
+    attachments: [],
+    textSections: [],
+    cacheBreakpoints: 0,
+    question: { questionId: 'q', label: 'B7(b)', maxMarks: 1 },
+    criteria: [{ successCriteriaId: 'sc', allocation: 1 }],
+    requestHash: 'h',
+    holdForUnknown,
+  })
+  const heldReply = (criteria: unknown[]) => ({
+    data: { evidence_note: 'Presence check named: earned.', criteria, hold_for_teacher: { reason: 'Range check: earned.' } },
+    raw: '',
+    durationMs: 0,
+    attempts: 1,
+    usage: null,
+  })
+  const full = [{ success_criteria_id: 'sc', awarded: 1, why_not_awarded: '', how_to_improve: '' }]
+  const marked = finishPowerPointQuestionMark(context(false), heldReply(full))
+  check('a database reply with a hold and its marks is marked, not held',
+    marked.hold === null && marked.rows.length === 1 && marked.rows[0].awarded === 1, JSON.stringify({ hold: marked.hold, rows: marked.rows }))
+  let threw = false
+  try {
+    finishPowerPointQuestionMark(context(false), heldReply([]))
+  } catch {
+    threw = true
+  }
+  check('…with a hold and no marks it is a bad reply (retried), not a hold', threw)
+  check('a PowerPoint reply with a real hold reason stays held', finishPowerPointQuestionMark(context(true), heldReply(full)).hold === 'Range check: earned.')
+
   check('the database system prompt: the mark scheme is the only standard, criteria are labels, anonymity, the note',
     DATABASE_MARK_SYSTEM.includes('The mark scheme is the only standard.')
       && DATABASE_MARK_SYSTEM.includes('These are labels for filing marks, not standards to mark against')

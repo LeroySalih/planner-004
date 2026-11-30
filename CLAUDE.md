@@ -659,7 +659,8 @@ types (spreadsheets …) are new registry entries and slot-kind readers.
 - **Read** (`ai_read`, `reading.ts`, no model): pptx by the inspector
   (`inspectPptx` + `describePresentationSections`); the EVIDENCE `.docx` by
   heading (`src/lib/docx/evidence.ts`: a heading is a paragraph starting with
-  the label; the blank template's paragraphs removed; a plain template
+  the label, and a label given with a title ("1  Create a form") must be
+  followed by the title's words, any spacing or punctuation between; the blank template's paragraphs removed; a plain template
   heading no question names (label-shaped, e.g. "9  Create a report", not a
   sub-part of the current label) ends the section above it and what follows
   is *unplaced*; a docx's cache key carries `EVIDENCE_DOC_READER_VERSION`,
@@ -808,7 +809,9 @@ below differ.
   results, criteria dates are month-first, design is judged from screenshots
   only. Route `('database-assessment', NULL)`, seeded from PowerPoint's. The
   marker gets `slot_key.accdb`, never the pupil's file name. The "Name /
-  Class" lines before the first heading are unplaced, teacher-only.
+  Class" lines before the first heading are unplaced, teacher-only. No `hold_for_teacher` (`MARK_TEXT.holdForUnknown` false): the database
+  report has no UNKNOWN value, and offered the field a model filled it with
+  "placeholder" and the part was held for nothing.
 - **Views**: the results panel's *Pupil's files* adds what the reader found
   and the changes from the starting database (`DatabaseSummary`), and per
   question the report text the marker was given (teacher-only). MCP as in

@@ -176,6 +176,18 @@ export const POWERPOINT_MARK_RESPONSE_SCHEMA = {
   required: ["evidence_note", "criteria"],
 } as const
 
+// The same without hold_for_teacher, for a type whose reader never gives a
+// value as UNKNOWN (database). Offered the field, a model filled it with
+// "placeholder" or "Not applicable", and the part was held for nothing.
+export const PRACTICAL_MARK_RESPONSE_SCHEMA_NO_HOLD = {
+  type: "object",
+  properties: {
+    evidence_note: { type: "string" },
+    ...MARK_RESPONSE_SCHEMA.properties,
+  },
+  required: ["evidence_note", "criteria"],
+} as const
+
 /** The longest hold reason kept; the teacher reads it in the results panel. */
 const HOLD_REASON_MAX_CHARS = 500
 
@@ -213,16 +225,21 @@ const POWERPOINT_EVIDENCE_NAMES = "slide number, file or EVIDENCE heading"
  * Per practical type: the system prompt, what a comment names as its evidence,
  * and how the teacher can narrow a question's evidence when it is over a cap.
  */
-export const MARK_TEXT: Readonly<Record<PracticalAssessmentType, { system: string; evidenceNames: string; narrowHint: string }>> = {
+export const MARK_TEXT: Readonly<
+  Record<PracticalAssessmentType, { system: string; evidenceNames: string; narrowHint: string; holdForUnknown: boolean }>
+> = {
   "powerpoint-assessment": {
     system: POWERPOINT_MARK_SYSTEM,
     evidenceNames: POWERPOINT_EVIDENCE_NAMES,
     narrowHint: "name only the slides it needs",
+    holdForUnknown: true,
   },
   "database-assessment": {
     system: DATABASE_MARK_SYSTEM,
     evidenceNames: "EVIDENCE heading, table, query, form or report, or file",
     narrowHint: "name only the parts of the database report or the EVIDENCE headings it needs",
+    // The database report never gives a value as UNKNOWN: no hold_for_teacher.
+    holdForUnknown: false,
   },
 }
 
@@ -648,6 +665,8 @@ export function buildPowerPointMarkPrompt(input: {
   attachmentLabels: string[]
   /** What a comment names as its evidence; PowerPoint's when absent. */
   evidenceNames?: string
+  /** Whether the reply may hold the part for an UNKNOWN value (MARK_TEXT); true when absent. */
+  holdForUnknown?: boolean
 }): string {
   const { question } = input
   const criteria = input.criteria
@@ -680,8 +699,8 @@ Reply with exactly one entry per success_criteria_id above, using it exactly as 
 - why_not_awarded: which mark scheme points the pupil missed for the marks not given here, naming the evidence (${input.evidenceNames ?? POWERPOINT_EVIDENCE_NAMES}). Empty when the entry is full.
 - how_to_improve: what to do next time to earn those mark scheme points. Empty when the entry is full.
 Base both comments on the mark scheme and the evidence only; never mention or quote the success criteria.
-- evidence_note (teacher only, written first): point by point, the conditions and the deciding facts in the evidence, whether each point is earned, and anything you could not see or check.
-- hold_for_teacher: leave it out, unless a marking point needs a value the evidence gives as UNKNOWN (reader could not resolve). Then give its reason (which value, where), and still give one entry per success_criteria_id: the part is held for the teacher and none of these marks is recorded. When nothing needs the teacher, leave hold_for_teacher out entirely: never send it with a reason such as "None".`
+- evidence_note (teacher only, written first): point by point, the conditions and the deciding facts in the evidence, whether each point is earned, and anything you could not see or check.${input.holdForUnknown === false ? "" : `
+- hold_for_teacher: leave it out, unless a marking point needs a value the evidence gives as UNKNOWN (reader could not resolve). Then give its reason (which value, where), and still give one entry per success_criteria_id: the part is held for the teacher and none of these marks is recorded. When nothing needs the teacher, leave hold_for_teacher out entirely: never send it with a reason such as "None".`}`
 }
 
 /**
@@ -703,6 +722,8 @@ export interface PowerPointMarkContext {
   question: { questionId: string; label: string; maxMarks: number }
   criteria: Array<{ successCriteriaId: string; allocation: number }>
   requestHash: string
+  /** MARK_TEXT's holdForUnknown; absent on a batch item parked before it existed (then a hold counts). */
+  holdForUnknown?: boolean
 }
 
 export type PowerPointMarkResult = {
@@ -794,6 +815,7 @@ export async function markPowerPointQuestion(
     blocks,
     attachmentLabels: attachments.map((a) => a.label),
     evidenceNames: text.evidenceNames,
+    holdForUnknown: text.holdForUnknown,
   })
   // The reports first, then the question: the shared prefix (reportParts).
   const shared = reportParts(reports)
@@ -815,7 +837,7 @@ export async function markPowerPointQuestion(
     systemText: text.system,
     cacheSystem: true,
     parts,
-    responseSchema: POWERPOINT_MARK_RESPONSE_SCHEMA,
+    responseSchema: text.holdForUnknown ? POWERPOINT_MARK_RESPONSE_SCHEMA : PRACTICAL_MARK_RESPONSE_SCHEMA_NO_HOLD,
     timeoutMs: 180_000,
     maxTokens: 16000,
   }
@@ -835,6 +857,7 @@ export async function markPowerPointQuestion(
     question: { questionId: question.questionId, label: question.label, maxMarks: question.maxMarks },
     criteria: allocations,
     requestHash,
+    holdForUnknown: text.holdForUnknown,
   }
   // The same request already answered for this submission and question: its
   // stored answer goes through the same checks as a fresh reply, no call.
@@ -905,7 +928,8 @@ export function finishPowerPointQuestionMark(
     }
   }
 
-  let hold = holdReason(reply.data)
+  // A type with no hold (MARK_TEXT) never holds, whatever the reply says.
+  let hold = context.holdForUnknown === false ? null : holdReason(reply.data)
   // "None", "N/A" … in the hold field is a model's way of saying no hold, but
   // only when it marked every criterion; with no valid criteria it stays a
   // hold, so a real reason that starts "None of …" still reaches the teacher.
@@ -949,7 +973,7 @@ export function finishPowerPointQuestionMark(
  * beside full marks; that is not a hold. Compared case-insensitively with
  * punctuation removed, on the start of the reason.
  */
-const NOT_A_HOLD = /^(none|n ?a|null|no ?hold|not ?needed|no ?issues?)\b/
+const NOT_A_HOLD = /^(none|n ?a|null|no ?hold|not ?needed|not ?applicable|no ?issues?|placeholder)\b/
 
 /** True when a hold reason is empty or says that nothing needs holding (NOT_A_HOLD). */
 export function isNotAHoldReason(reason: string): boolean {
