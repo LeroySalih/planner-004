@@ -1508,11 +1508,7 @@ export async function runBatchTick(): Promise<{ submitted: number; handled: numb
   if (!(await hasOpenBatchWork())) return result;
 
   result.released += await releaseOverdueBatchItems();
-  for (;;) {
-    const { submitted } = await submitParkedBatchItems();
-    result.submitted += submitted;
-    if (submitted === 0) break;
-  }
+  // Poll first: results that came back are applied even when a slow upload follows.
   const polled = await pollOpenBatches(async (job, batch) => {
     try {
       await processSingleItem(job, { batch });
@@ -1523,6 +1519,11 @@ export async function runBatchTick(): Promise<{ submitted: number; handled: numb
   result.handled += polled.handled;
   result.released += polled.released;
   result.dropped += polled.dropped;
+  for (;;) {
+    const { submitted } = await submitParkedBatchItems();
+    result.submitted += submitted;
+    if (submitted === 0) break;
+  }
   result.wake = result.handled + result.released > 0;
   return result;
 }

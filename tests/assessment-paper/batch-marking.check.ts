@@ -12,6 +12,7 @@ import { chooseQuestionModel, resolveQuestionModelRoute } from '@/lib/assessment
 import { setAssessmentQuestions } from '@/lib/assessment-paper/store'
 import { BATCH_ROUTE_KEYS, batchSwitchProblem, invalidateModelRouteCache, resolveModelRoute } from '@/lib/ai/model-routing'
 import { recoverStuckItems, runBatchTick } from '@/lib/ai/marking-queue'
+import { submitParkedBatchItems } from '@/lib/ai/message-batches'
 import { getAssessmentActivity } from '@/lib/mcp/assessment-activities'
 import { LESSONS_BUCKET, handInPowerPointAssessment, storePracticalFile } from '@/lib/powerpoint-assessment/files'
 import { runPowerPointMarkJob, runPowerPointReadJob } from '@/lib/powerpoint-assessment/jobs'
@@ -23,7 +24,8 @@ import { createLocalStorageClient } from '@/lib/storage/local-storage'
 // direct calls are stubs. Checks: switch off → direct as before; switch on →
 // the job is parked (still 'processing', skipped by recoverStuckItems), the
 // resolved route decides (a text answer on a paper goes by the text route's
-// switch); one tick submits every parked item as one batch, custom_id the job
+// switch); a create with no reply gives up at its timeout, items still parked; a byte cap
+// sends an item larger than it alone; one tick polls first, then submits every parked item as one batch, custom_id the job
 // id, bodies with the cache flags; a batch is polled at most once a minute;
 // once ended, results go through the same handling as a direct reply (marks,
 // a hold, the mark-reuse row, usage and the batch on the job row, a read that
@@ -153,6 +155,9 @@ async function tearDown() {
 async function fakeBatchesApi(reply: (customId: string, params: any) => unknown) {
   const state = {
     creates: [] as any[],
+    /** While set, a create is read and never answered (bodies kept in `hung`). */
+    hang: false,
+    hung: [] as any[],
     retrieves: 0,
     ended: new Set<string>(),
     other: [] as string[],
@@ -180,6 +185,10 @@ async function fakeBatchesApi(reply: (customId: string, params: any) => unknown)
       }
       if (req.method === 'POST' && req.url === '/v1/messages/batches') {
         const body = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        if (state.hang) {
+          state.hung.push(body)
+          return
+        }
         const id = `msgbatch_test_${tag}_${state.creates.length}`
         state.creates.push({ id, body })
         send(batchOf(id))
@@ -409,6 +418,18 @@ async function main() {
     check('MCP: the pupil shows marking waiting on a batch, not yet sent',
       mcpPupil?.progress?.batch?.jobs === 4 && mcpPupil.progress.batch.status === 'to_send', JSON.stringify(mcpPupil?.progress))
 
+    // --- A create that never answers: given up at the timeout, no retry, items still parked;
+    // a byte cap smaller than one item still sends that item, alone.
+    api.state.hang = true
+    const hung = await submitParkedBatchItems({ maxBytes: 1, timeoutMs: 300 })
+    api.state.hang = false
+    const { rows: [unsent] } = await query<{ n: number }>(
+      'select count(*)::int as n from model_batch_items where batch_id is null and job_id = any($1::uuid[])', [[...role.keys()]])
+    check('a create with no reply times out: nothing sent, no retry, every item still parked',
+      hung.submitted === 0 && hung.batchId === null && api.state.creates.length === 0 && api.state.hung.length === 1 && unsent.n === role.size,
+      JSON.stringify({ hung, creates: api.state.creates.length, tries: api.state.hung.length, unsent: unsent.n }))
+    check('a byte cap under one item sends that item alone', api.state.hung[0]?.requests?.length === 1, String(api.state.hung[0]?.requests?.length))
+
     // --- Tick 1: one batch with every parked item ---------------------------------------
     const tick1 = await runBatchTick()
     const created = api.state.creates
@@ -431,7 +452,10 @@ async function main() {
     const sent1 = await jobRow(jobs['1'])
     check('the job row records the batch id and when it was sent',
       sent1?.request?.batch?.id === created[0]?.id && !Number.isNaN(Date.parse(sent1?.request?.batch?.submittedAt)), JSON.stringify(sent1?.request?.batch))
-    check('tick: an in-progress batch is polled once and nothing is applied', api.state.retrieves === 1 && tick1.handled === 0 && (await jobRow(jobs['1']))?.status === 'processing',
+    check('tick: it polls before it sends, so the new batch is not polled yet', api.state.retrieves === 0 && tick1.handled === 0,
+      String(api.state.retrieves))
+    await runBatchTick()
+    check('next tick: an in-progress batch is polled once and nothing is applied', api.state.retrieves === 1 && (await jobRow(jobs['1']))?.status === 'processing',
       String(api.state.retrieves))
     const mcp2 = await getAssessmentActivity(PAPER)
     const mcpPupil2 = (mcp2 as any).pupils?.find((p: any) => p.submission_id === sub1) ?? (mcp2 as any).assessment_activity?.pupils?.find((p: any) => p.submission_id === sub1)

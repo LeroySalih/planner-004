@@ -43,11 +43,18 @@ import { anthropicUsage, type ModelUsage } from "@/lib/ai/model-usage"
 /** The kind of a parked job, for its item row. */
 export type BatchItemKind = "assessment-mark" | "practical-mark" | "assessment-read"
 
-/** The API's limits on one Message Batch. */
+/** The API's limit on requests in one Message Batch. */
 export const MAX_BATCH_REQUESTS = 100_000
-export const MAX_BATCH_BYTES = 256 * 1024 * 1024
-/** Room left under MAX_BATCH_BYTES for the request envelope. */
-const BATCH_BYTES_MARGIN = 4 * 1024 * 1024
+/**
+ * The bodies sent in one create, far under the API's 256 MB. A hand-in's
+ * bodies are about 90 MB (each question carries the report and its
+ * screenshots); one create of 91 MB from prod got no reply in 20 minutes
+ * while the items stayed locked and every later tick waited. Smaller
+ * uploads finish sooner, and one that fails costs one part.
+ */
+export const SUBMIT_MAX_BYTES = 24 * 1024 * 1024
+/** One create waits no longer than this, with no retry: the next tick tries again. */
+export const SUBMIT_TIMEOUT_MS = 5 * 60 * 1000
 
 /** An open batch is polled no more often than this. */
 export const POLL_INTERVAL_SECONDS = 55
@@ -190,13 +197,18 @@ export async function releaseOverdueBatchItems(): Promise<number> {
 }
 
 /**
- * Submit the parked items, oldest first, as one Message Batch within the
- * API's limits. Returns the batch id and how many went (0 and null when none
- * were parked). The items stay locked while the batch is created, so another
- * worker cannot send them twice; a failed create leaves them parked for the
+ * Submit the parked items, oldest first, as one Message Batch of at most
+ * SUBMIT_MAX_BYTES (an item larger than that goes alone). Returns the batch id
+ * and how many went (0 and null when none were parked or the create failed).
+ * The items stay locked while the batch is created, so another worker cannot
+ * send them twice; a failed or timed-out create leaves them parked for the
  * next tick.
  */
-export async function submitParkedBatchItems(): Promise<{ batchId: string | null; submitted: number }> {
+export async function submitParkedBatchItems(
+  limits: { maxBytes?: number; timeoutMs?: number } = {},
+): Promise<{ batchId: string | null; submitted: number }> {
+  const maxBytes = limits.maxBytes ?? SUBMIT_MAX_BYTES
+  const timeoutMs = limits.timeoutMs ?? SUBMIT_TIMEOUT_MS
   return withDbClient(async (client) => {
     await client.query("BEGIN")
     try {
@@ -211,7 +223,7 @@ export async function submitParkedBatchItems(): Promise<{ batchId: string | null
       const chosen: string[] = []
       let bytes = 0
       for (const item of parked) {
-        if (chosen.length > 0 && bytes + item.bytes > MAX_BATCH_BYTES - BATCH_BYTES_MARGIN) break
+        if (chosen.length > 0 && bytes + item.bytes > maxBytes) break
         chosen.push(item.job_id)
         bytes += item.bytes
       }
@@ -224,7 +236,8 @@ export async function submitParkedBatchItems(): Promise<{ batchId: string | null
         [chosen],
       )
       const requests = bodies.filter((row) => CUSTOM_ID.test(row.job_id)).map((row) => ({ custom_id: row.job_id, params: row.body }))
-      const batch = await anthropicClient().messages.batches.create({ requests })
+      await logQueueEvent("info", "Sending a Message Batch", { requests: requests.length, bytes })
+      const batch = await anthropicClient().messages.batches.create({ requests }, { timeout: timeoutMs, maxRetries: 0 })
       const ids = requests.map((request) => request.custom_id)
       await client.query(
         "insert into model_batches (batch_id, request_count, processing_status) values ($1, $2, $3)",

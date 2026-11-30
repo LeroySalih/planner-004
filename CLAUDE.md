@@ -562,9 +562,14 @@ kept, and the handler's JSON context): the claim takes only `pending`,
 closes open jobs (re-mark, *Undo hand in*, a file change, a hold) works
 unchanged; a deleted job deletes its item (cascade), and a result whose item
 has gone or whose job is no longer `processing` is dropped. `runBatchTick`
-(`marking-queue.ts`) releases overdue items (unsent 30 min, sent 25 h), submits
-every parked item (custom_id = job id; ≤ 100,000 requests / 256 MB per batch)
-and polls each open batch at most once per 55 s; ended results run through
+(`marking-queue.ts`) releases overdue items (unsent 30 min, sent 25 h), polls
+each open batch at most once per 55 s, then submits every parked item
+(custom_id = job id) in batches of at most `SUBMIT_MAX_BYTES` (24 MB; one
+hand-in is about 90 MB, because each question carries the report and its
+screenshots), each create with a 5-minute timeout and no retry: a 91 MB
+create once got no reply for 20 minutes, which held every later tick, so a
+failed create now costs one part and the next tick tries again. Each create
+logs *Sending a Message Batch* before it starts; ended results run through
 `processSingleItem` with `options.batch` (`succeeded`), or go back to the
 direct path (`errored` / `expired` / `canceled`: `pending` now, attempts
 unchanged). A job that left a batch carries `payload.directOnly`, so its
