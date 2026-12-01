@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { checkAccessDatabase } from '@/lib/accdb/check'
 import { DATABASE_MESSAGES, UnreadableDatabaseError } from '@/lib/accdb/errors'
-import { readAccessDatabase } from '@/lib/accdb/read'
+import { readAccessDatabase, withStoredOrderBy } from '@/lib/accdb/read'
 import type { DatabaseSnapshot } from '@/lib/accdb/types'
 
 // The Access database reader on the teacher's Palm Grove Vets files: the
@@ -289,6 +289,14 @@ async function main() {
   // --- Temp directories
   const tempAfter = await accdbTempDirs()
   check('no dino-accdb-* directory left behind', tempAfter.filter((d) => !tempBefore.includes(d)).length === 0, tempAfter.join(', '))
+
+  // ---- The SQL's ORDER BY comes from the stored sort rows: mdb-queries
+  // printed only the first of two sort fields.
+  const two = [{ expression: 'MEMBERS.SURNAME', descending: false }, { expression: 'ENROLMENTS.[START DATE]', descending: true }]
+  check('ORDER BY rebuilt with every sort field',
+    withStoredOrderBy('SELECT A FROM [T] WHERE X=1 ORDER BY MEMBERS.SURNAME', two) === 'SELECT A FROM [T] WHERE X=1 ORDER BY MEMBERS.SURNAME, ENROLMENTS.[START DATE] DESC')
+  check('ORDER BY added when the SQL has none', withStoredOrderBy('SELECT A FROM [T];', two.slice(0, 1)) === 'SELECT A FROM [T] ORDER BY MEMBERS.SURNAME')
+  check('no stored sort: no ORDER BY', withStoredOrderBy('SELECT A FROM [T] ORDER BY A', []) === 'SELECT A FROM [T]')
 
   console.log(failed === 0 ? '\nAll checks passed.' : `\n${failed} check(s) failed.`)
   process.exit(failed === 0 ? 0 : 1)

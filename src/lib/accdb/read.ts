@@ -443,7 +443,7 @@ function buildQuery(name: string, rows: JsonRow[], sqlText: string | null): Data
     name,
     type: typeRow?.Flag === 1 ? "select" : "other",
     // mdb-queries prints a message, and exits 0, for a query it cannot find.
-    sql: sql === "" || sql.startsWith("Couldn't locate") ? null : sql,
+    sql: sql === "" || sql.startsWith("Couldn't locate") ? null : withStoredOrderBy(sql, orderBy),
     tables: at(QUERY_ATTR_TABLE)
       .filter((row) => str(row.Name1))
       .map((row) => ({ name: row.Name1 as string, alias: str(row.Name2) })),
@@ -460,6 +460,19 @@ function buildQuery(name: string, rows: JsonRow[], sqlText: string | null): Data
     having: str(at(QUERY_ATTR_HAVING)[0]?.Expression),
     orderBy,
   }
+}
+
+/**
+ * The SQL with its ORDER BY rebuilt from the query's stored sort rows.
+ * mdb-queries prints only the first sort field (a query sorted on SURNAME
+ * then START DATE came out as "ORDER BY MEMBERS.SURNAME"), and the marker
+ * must not see two sorts that disagree.
+ */
+export function withStoredOrderBy(sql: string, orderBy: DatabaseQuery["orderBy"]): string {
+  const at = sql.toUpperCase().lastIndexOf(" ORDER BY ")
+  const head = (at >= 0 ? sql.slice(0, at) : sql).replace(/;\s*$/, "")
+  if (orderBy.length === 0) return head
+  return `${head} ORDER BY ${orderBy.map((o) => `${o.expression}${o.descending ? " DESC" : ""}`).join(", ")}`
 }
 
 type FieldRef = { table: string; field: string; key: string }
