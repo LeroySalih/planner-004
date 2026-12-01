@@ -1,4 +1,5 @@
 import { DATABASE_MESSAGES, UnreadableDatabaseError } from "@/lib/accdb/errors"
+import { readDesigns } from "@/lib/accdb/design/design"
 import { type MdbTool, readBudget, runMdb, withTempDatabase } from "@/lib/accdb/mdbtools"
 import type {
   DatabaseField,
@@ -8,13 +9,15 @@ import type {
   DatabaseRelationship,
   DatabaseSnapshot,
   DatabaseTable,
+  FormOrReportDesign,
 } from "@/lib/accdb/types"
 
 // A pupil's Access database (.accdb) read into a DatabaseSnapshot with
 // mdbtools: tables, fields, lookups, sort, records, relationships, saved
-// query designs, and forms and reports with their base tables where those can
-// be read. Form and report design is not decoded. The file is checked by its
-// header before any process runs.
+// query designs, and forms and reports with their base tables and their design
+// (sections, controls and their settings, a report's sort levels and page),
+// decoded from MSysAccessStorage by src/lib/accdb/design/. The file is checked
+// by its header before any process runs.
 
 export const MAX_ROWS_PER_TABLE = 1000
 
@@ -26,6 +29,10 @@ const DATETIME_FORMAT = "%d-%m-%Y %H:%M:%S"
 const OBJECT_TYPE_QUERY = 5
 const OBJECT_TYPE_FORM = -32768
 const OBJECT_TYPE_REPORT = -32764
+
+// MSysAccessStorage holds every form's and report's design, pictures
+// included, so mdb-json may print more than for a table.
+const STORAGE_MAX_BYTES = 64 * 1024 * 1024
 
 // MSysQueries.Attribute values.
 const QUERY_ATTR_TYPE = 1
@@ -142,8 +149,13 @@ export async function readAccessDatabase(
         .filter((row) => row.Attribute === QUERY_ATTR_TABLE && typeof row.Name1 === "string")
         .map((row) => row.Name1 as string)
     }
+    const formOrReport = objects.some((o) => (o.type === OBJECT_TYPE_FORM || o.type === OBJECT_TYPE_REPORT) && o.name)
+    const designs = formOrReport ? await readStorageDesigns(file, timeout(), warnings) : null
     const formsAndReports = (type: number, prefix: string): DatabaseFormOrReport[] =>
-      byName(objects.filter((o) => o.type === type && o.name)).map((o) => ({ name: o.name, baseTables: baseTables(prefix, o.name) }))
+      byName(objects.filter((o) => o.type === type && o.name)).map((o) => {
+        const found = designs ? (type === OBJECT_TYPE_FORM ? designs.forms : designs.reports) : null
+        return { name: o.name, baseTables: baseTables(prefix, o.name), design: found ? designOf(found, o.name) : null }
+      })
 
     const relationships = buildRelationships(
       parseJsonLines(
@@ -166,6 +178,62 @@ export async function readAccessDatabase(
 }
 
 type JsonRow = Record<string, unknown>
+
+/**
+ * The forms' and reports' designs from MSysAccessStorage. A storage mdbtools
+ * refuses (the file's fault) or prints more than STORAGE_MAX_BYTES of is a
+ * warning, as is a fault in the decoder; anything else (mdbtools missing, a
+ * timeout, the read's budget used up) is thrown, so the job retries rather
+ * than caching "not read" for the file. Each design that cannot be read says
+ * so in its own warnings.
+ */
+export async function readStorageDesigns(
+  file: string,
+  timeoutMs: number,
+  warnings: string[],
+  run: typeof runMdb = runMdb,
+) {
+  let text: string
+  try {
+    text = await run("mdb-json", ["--", file, "MSysAccessStorage"], { timeoutMs, maxBytes: STORAGE_MAX_BYTES })
+  } catch (error) {
+    const cause = (error as { cause?: { code?: unknown } } | null)?.cause
+    const tooLarge = cause?.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER"
+    if (!(error instanceof UnreadableDatabaseError) && !tooLarge) throw error
+    warnings.push(
+      tooLarge
+        ? "The design of the forms and reports is too large for DINO to read."
+        : "The design of the forms and reports could not be read.",
+    )
+    return null
+  }
+  const rows: JsonRow[] = []
+  for (const line of lines(text)) {
+    try {
+      rows.push(JSON.parse(line) as JsonRow)
+    } catch {
+      // A row that does not parse leaves its stream out; the objects it held are reported as not read.
+    }
+  }
+  try {
+    const designs = readDesigns(rows)
+    // Each design keeps its own warnings; they are shown with it.
+    warnings.push(...designs.warnings)
+    return designs
+  } catch {
+    warnings.push("The design of the forms and reports could not be read.")
+    return null
+  }
+}
+
+/** The design of `name`: by its exact name, else ignoring case (as Access does). */
+function designOf(designs: Map<string, FormOrReportDesign>, name: string): FormOrReportDesign | null {
+  const exact = designs.get(name)
+  if (exact) return exact
+  const key = name.toUpperCase()
+  for (const [other, design] of designs) if (other.toUpperCase() === key) return design
+  return null
+}
 type SchemaColumn = { name: string; type: string; size: number | null; notNull: boolean }
 
 function lines(text: string): string[] {

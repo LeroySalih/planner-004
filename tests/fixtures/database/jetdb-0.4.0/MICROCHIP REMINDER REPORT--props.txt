@@ -1,0 +1,267 @@
+Report: MICROCHIP REMINDER REPORT
+
+  Report Properties:
+    LayoutForPrint              NotDefault
+    DividingLines               NotDefault
+    AllowDesignChanges          NotDefault
+    DateGrouping                1
+    0x011B                      1
+    PictureAlignment            2
+    DatasheetGridlinesBehavior  3
+    GridY                       10
+    Width                       11184
+    DatasheetFontHeight         11
+    ItemSuffix                  9
+    Top                         480
+    Right                       13500
+    Bottom                      8280
+    DatasheetGridlinesColor     15132391
+    RecSrcDt                    46343.756664560184
+    GUID                        {38B27072-28C7-4E11-8974-17FDA2DC6A2C}
+    RecordSource                "MICROCHIP REMINDER"
+    Caption                     "MICROCHIP MICROCHIP REMINDER REPORT"
+    DatasheetFontName           "Calibri"
+    PrtMip                      (56 bytes)
+    PrtDevMode                  (2876 bytes)
+    PrtDevNames                 (76 bytes)
+    FilterOnLoad                no
+    0x0230                      yes
+    0x0231                      1
+    0x023C                      15921906
+    0x0246                      0
+    0x0250                      yes
+    0x02BF                      1
+    0x026B                      3
+    0x0267                      1
+    0x026E                      0
+    0x0274                      1
+    0x0276                      95
+    0x02A6                      (2940 bytes)
+    0x02A7                      (144 bytes)
+
+  Control: ReportHeader (ReportHeader)
+    KeepTogether  NotDefault
+    Height        927
+    BackColor     15064278
+    Name          "ReportHeader"
+    GUID          {B1E43096-4457-4F63-B674-28FA56164471}
+    0x01DB        yes
+    0x0274        1
+    0x0276        95
+    0x0268        2
+    0x0269        20
+
+  Control: Label6 (Label)
+    Left         57
+    Top          57
+    Width        7248
+    Height       528
+    FontSize     20
+    BorderColor  8355711
+    ForeColor    6710886
+    Name         "Label6"
+    Caption      "Microchip Reminder"
+    GUID         {B42C5947-E1D8-4063-848F-937AF54826D2}
+    0x01CE       10921638
+    0x024A       57
+    0x024B       57
+    0x024C       7305
+    0x024D       585
+
+  Control: PageHeaderSection (PageHeader)
+    Height  0
+    Name    "PageHeaderSection"
+    GUID    {02587BE6-356A-4B29-AB73-003F31783580}
+    0x01DB  yes
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: Detail (Detail)
+    KeepTogether  NotDefault
+    Height        1509
+    Name          "Detail"
+    GUID          {BE32AAAF-03D1-4DF6-BA6B-CC47D5114717}
+    0x01DB        yes
+    0x023B        15921906
+    0x0274        1
+    0x0276        95
+    0x0268        1
+
+  Control: PET ID (TextBox)
+    OldBorderStyle   0
+    OverlapFlags     4
+    IMESentenceMode  3
+    Left             2640
+    Top              342
+    Height           300
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "PET ID"
+    ControlSource    "PET ID"
+    EventProcPrefix  "PET_ID"
+    GUID             {B5B17194-065D-482C-93BA-A4B89E7F0187}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           2640
+    0x024B           342
+    0x024C           4341
+    0x024D           642
+
+  Control: PET ID_Label (Label)
+    Left             342
+    Top              342
+    Width            2208
+    Height           312
+    BorderColor      8355711
+    ForeColor        6710886
+    Name             "PET ID_Label"
+    Caption          "PET ID"
+    EventProcPrefix  "PET_ID_Label"
+    GUID             {C44D8A5E-83BA-49CF-9F7C-E37C37C5896E}
+    0x01CE           10921638
+    0x024A           342
+    0x024B           342
+    0x024C           2550
+    0x024D           654
+
+  Control: PET NAME (TextBox)
+    OldBorderStyle   0
+    OverlapFlags     4
+    IMESentenceMode  3
+    Left             2640
+    Top              741
+    Width            3288
+    Height           312
+    TabIndex         1
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "PET NAME"
+    ControlSource    "PET NAME"
+    EventProcPrefix  "PET_NAME"
+    GUID             {3C2BF196-E2E8-4C9D-BC27-017644867EA8}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           2640
+    0x024B           741
+    0x024C           5928
+    0x024D           1053
+
+  Control: PET NAME_Label (Label)
+    Left             342
+    Top              741
+    Width            2208
+    Height           312
+    BorderColor      8355711
+    ForeColor        6710886
+    Name             "PET NAME_Label"
+    Caption          "PET NAME"
+    EventProcPrefix  "PET_NAME_Label"
+    GUID             {8AA60531-2DDF-4FBB-9A2D-0E34D0D28FC0}
+    0x01CE           10921638
+    0x024A           342
+    0x024B           741
+    0x024C           2550
+    0x024D           1053
+
+  Control: OWNER ID (TextBox)
+    OldBorderStyle   0
+    OverlapFlags     4
+    IMESentenceMode  3
+    Left             2640
+    Top              1140
+    Width            1008
+    Height           312
+    TabIndex         2
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "OWNER ID"
+    ControlSource    "OWNER ID"
+    EventProcPrefix  "OWNER_ID"
+    GUID             {4D52CDD6-72F8-4ECA-B06D-3FEE4B2BFB89}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           2640
+    0x024B           1140
+    0x024C           3648
+    0x024D           1452
+
+  Control: OWNER ID_Label (Label)
+    Left             342
+    Top              1140
+    Width            2208
+    Height           312
+    BorderColor      8355711
+    ForeColor        6710886
+    Name             "OWNER ID_Label"
+    Caption          "OWNER ID"
+    EventProcPrefix  "OWNER_ID_Label"
+    GUID             {72090803-BEF3-40FC-BB43-926BB978C5D4}
+    0x01CE           10921638
+    0x024A           342
+    0x024B           1140
+    0x024C           2550
+    0x024D           1452
+
+  Control: PageFooterSection (PageFooter)
+    Height  540
+    Name    "PageFooterSection"
+    GUID    {C88C9647-DD82-4603-A8DD-2EF24211FBDD}
+    0x01DB  yes
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: Text7 (TextBox)
+    OldBorderStyle   0
+    OverlapFlags     4
+    TextAlign        1
+    IMESentenceMode  3
+    Left             57
+    Top              228
+    Width            5040
+    Height           312
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "Text7"
+    ControlSource    "=Now()"
+    Format           "Long Date"
+    GUID             {5AE9775B-FCF5-41B4-AA29-503668D6C084}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           57
+    0x024B           228
+    0x024C           5097
+    0x024D           540
+
+  Control: Text8 (TextBox)
+    OldBorderStyle   0
+    OverlapFlags     4
+    TextAlign        3
+    IMESentenceMode  3
+    Left             6087
+    Top              228
+    Width            5040
+    Height           312
+    TabIndex         1
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "Text8"
+    ControlSource    "=\"Page \" & [Page] & \" of \" & [Pages]"
+    GUID             {39DDCDD9-C311-4EEA-B17D-37B6FFCE8354}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           6087
+    0x024B           228
+    0x024C           11127
+    0x024D           540
+
+  Control: ReportFooter (ReportFooter)
+    KeepTogether  NotDefault
+    Height        0
+    Name          "ReportFooter"
+    GUID          {095E24A1-7C0C-4BA0-9E84-AFBF30881D18}
+    0x01DB        yes
+    0x0274        1
+    0x0276        95
+    0x0268        1

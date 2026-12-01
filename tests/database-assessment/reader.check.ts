@@ -208,7 +208,7 @@ async function main() {
 
   check(
     'forms APPOINTMENT FORM (APPOINTMENTS) and PETS LIST FORM (PETS)',
-    JSON.stringify(snapshot.forms) ===
+    JSON.stringify(snapshot.forms.map(({ name, baseTables }) => ({ name, baseTables }))) ===
       JSON.stringify([
         { name: 'APPOINTMENT FORM', baseTables: ['APPOINTMENTS'] },
         { name: 'PETS LIST FORM', baseTables: ['PETS'] },
@@ -219,13 +219,15 @@ async function main() {
   // so the reader has no base table to read for them.
   check(
     'reports MICROCHIP REMINDER REPORT and UNPAID TREATMENTS REPORT, base unknown',
-    JSON.stringify(snapshot.reports) ===
+    JSON.stringify(snapshot.reports.map(({ name, baseTables }) => ({ name, baseTables }))) ===
       JSON.stringify([
         { name: 'MICROCHIP REMINDER REPORT', baseTables: null },
         { name: 'UNPAID TREATMENTS REPORT', baseTables: null },
       ]),
     JSON.stringify(snapshot.reports),
   )
+
+  check('every form and report has its design read', [...snapshot.forms, ...snapshot.reports].every((o) => o.design?.status === 'read'))
 
   // --- Starting database
   const startSnapshot = await readAccessDatabase(start)

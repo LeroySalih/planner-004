@@ -1,0 +1,14 @@
+ReportHeader	ReportHeader	0
+Label6	Label	1
+PageHeaderSection	PageHeader	2
+Detail	Detail	3
+PET ID	TextBox	4
+PET ID_Label	Label	5
+PET NAME	TextBox	6
+PET NAME_Label	Label	7
+OWNER ID	TextBox	8
+OWNER ID_Label	Label	9
+PageFooterSection	PageFooter	10
+Text7	TextBox	11
+Text8	TextBox	12
+ReportFooter	ReportFooter	13

@@ -23,7 +23,7 @@ import { createLocalStorageClient } from '@/lib/storage/local-storage'
 // blank EVIDENCE template and the starting database as activity files. One
 // evidence row of kind database whose changes list the added APPOINTMENTS and
 // OWNERS records; the screenshots stored under evidence/; database, screenshot
-// and typed questions answered, a required query:NOPE blank with its reason
+// and typed questions answered, a required query:NOPE (and form:VETS FORM) blank with its reason
 // and no mark job; B1's typed text as its transcription; a second read
 // reusing the cache; a starting database that is not among the files re-read
 // with a warning and no changes, nothing held; a damaged .accdb holding the
@@ -202,6 +202,8 @@ async function main() {
       q('D3', [db(['query:MICROCHIP REMINDER'])]),
       q('D4', [db(['query:NOPE'], { required: true })]),
       q('D5', [db(['table-sort', 'records:OWNERS'])]),
+      q('D6', [db(['form:VETS FORM'], { required: true })]),
+      q('D7', [db(['report:unpaid treatments report'])]),
       q('1', [{ source: 'evidence_section', slot: 'evidence', want: 'screenshots', required: true }]),
       q('6', [{ source: 'evidence_section', slot: 'evidence', want: 'screenshots', required: true }]),
       q('B1', [{ source: 'evidence_section', slot: 'evidence', want: 'text' }]),
@@ -270,14 +272,16 @@ async function main() {
     )
     const answer = (label: string) => answers.find((a) => a.question_id === id(label))
     check('every question has an answer', answers.length === saved.length, String(answers.length))
-    const answered = ['D1', 'D2', 'D3', 'D5', '1', '6', 'B1', 'B3', 'M1', 'N1']
+    const answered = ['D1', 'D2', 'D3', 'D5', 'D7', '1', '6', 'B1', 'B3', 'M1', 'N1']
     check('the database, screenshot and typed questions are answered',
       answered.every((label) => answer(label)?.status === 'answered'),
       JSON.stringify(answered.map((label) => [label, answer(label)?.status])))
     check('a database digest names the slot, never the file',
       answer('D3')?.transcription === 'Database (Database): query MICROCHIP REMINDER.'
-        && answer('M1')?.transcription === 'Database (Database): every part but records.', JSON.stringify([answer('D3'), answer('M1')]))
+        && answer('M1')?.transcription === 'Database (Database): every part but records.'
+        && answer('D7')?.transcription === 'Database (Database): report unpaid treatments report.', JSON.stringify([answer('D3'), answer('M1'), answer('D7')]))
     check('a required query:NOPE is blank', answer('D4')?.status === 'blank', JSON.stringify(answer('D4')))
+    check('a required form:VETS FORM is blank', answer('D6')?.status === 'blank', JSON.stringify(answer('D6')))
     const b1 = ev.report.sections.find((s: any) => s.label === 'B1')
     check('B1\'s typed text is its transcription', answer('B1')?.kind === 'text' && Boolean(b1?.text.trim())
       && answer('B1')?.transcription === b1.text.trim(), JSON.stringify(answer('B1')))
@@ -286,9 +290,12 @@ async function main() {
       'select question_id, awarded, why_not_awarded from submission_question_criterion_marks where submission_id = $1',
       [sub.submission_id],
     )
-    check('the blank one scores 0 with the reason',
-      marks.length === 1 && marks[0].question_id === id('D4') && marks[0].awarded === 0
-        && marks[0].why_not_awarded === 'There is no saved query called NOPE in your database.',
+    const markOf = (label: string) => marks.find((m) => m.question_id === id(label))
+    check('the blank ones score 0 with the reason',
+      marks.length === 2 && markOf('D4')?.awarded === 0
+        && markOf('D4')?.why_not_awarded === 'There is no saved query called NOPE in your database.'
+        && markOf('D6')?.awarded === 0
+        && markOf('D6')?.why_not_awarded === 'There is no form called VETS FORM in your database.',
       JSON.stringify(marks))
 
     const { rows: markJobs } = await query<{ question_id: string }>(
@@ -297,7 +304,7 @@ async function main() {
       [sub.submission_id],
     )
     const queued = markJobs.map((j) => saved.find((s) => s.questionId === j.question_id)?.label).sort().join(',')
-    check('mark jobs only for answered, non-teacher questions with a mark scheme', queued === '1,6,B1,B3,D1,D2,D3,D5', queued)
+    check('mark jobs only for answered, non-teacher questions with a mark scheme', queued === '1,6,B1,B3,D1,D2,D3,D5,D7', queued)
 
     const row = await jobRow(job.jobId)
     const request = row.model_request as any

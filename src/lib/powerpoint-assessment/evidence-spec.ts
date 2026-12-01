@@ -10,6 +10,8 @@ import {
   DEFAULT_DATABASE_SECTIONS,
   databaseNameKey,
   formatDatabaseSection,
+  MAX_NAMED_DESIGNS_PER_SOURCE,
+  NAME_ONLY_DATABASE_KEYS,
   parseDatabaseSection,
   type DatabaseSectionSelector,
 } from "@/lib/accdb/section-selectors"
@@ -170,7 +172,7 @@ export function presentationSections(source: { sections?: string[] }): Presentat
   return source.sections.flatMap((selector) => parsePresentationSection(selector) ?? [])
 }
 
-/** The sections a database source asks for, defaults applied (every part but the records and single queries). */
+/** The sections a database source asks for, defaults applied (every part but the records and the single query, form and report keys). */
 export function databaseSections(source: { sections?: string[] }): DatabaseSectionSelector[] {
   if (!source.sections) return DEFAULT_DATABASE_SECTIONS.map((key) => ({ key, name: null }))
   return source.sections.flatMap((selector) => parseDatabaseSection(selector) ?? [])
@@ -259,7 +261,7 @@ function issueText(error: z.ZodError): string {
 }
 
 /** What a database source's selectors may be, for a message. */
-const DATABASE_SECTION_LIST = `${DATABASE_SECTION_KEYS.filter((key) => key !== "query").join(", ")}, records:TABLE or query:NAME`
+const DATABASE_SECTION_LIST = `${DATABASE_SECTION_KEYS.filter((key) => !NAME_ONLY_DATABASE_KEYS.has(key)).join(", ")}, records:TABLE, query:NAME, form:NAME or report:NAME`
 
 /**
  * Check every question's evidence against the activity's body (its upload
@@ -384,6 +386,13 @@ export function validateQuestionEvidence(
           }
           seen.add(key)
           canonical.push(text)
+        }
+        const designs = canonical.filter((text) => /^(form|report):/.test(text)).length
+        if (designs > MAX_NAMED_DESIGNS_PER_SOURCE) {
+          errors.push(
+            `${where} names ${designs} forms and reports; at most ${MAX_NAMED_DESIGNS_PER_SOURCE}, so their designs fit the marker's limit. Split the question, or use objects.`,
+          )
+          return
         }
         sources.push({ ...source, sections: canonical })
         return

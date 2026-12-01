@@ -1,0 +1,640 @@
+Form: APPOINTMENT FORM
+
+  Form Properties:
+    DividingLines               NotDefault
+    AllowDesignChanges          NotDefault
+    DefaultView                 0
+    PictureAlignment            2
+    DatasheetGridlinesBehavior  3
+    GridY                       10
+    Width                       10410
+    DatasheetFontHeight         11
+    ItemSuffix                  46
+    Top                         480
+    Right                       12420
+    Bottom                      5076
+    DatasheetGridlinesColor     15132391
+    RecSrcDt                    46343.7377365162
+    GUID                        {B9AC7421-4216-4D53-87EF-1480105F3600}
+    RecordSource                "APPOINTMENTS"
+    DatasheetFontName           "Calibri"
+    PrtMip                      (56 bytes)
+    PrtDevMode                  (2876 bytes)
+    PrtDevNames                 (76 bytes)
+    AllowDatasheetView          no
+    FilterOnLoad                no
+    0x022F                      no
+    0x0231                      1
+    0x023C                      15921906
+    0x0246                      0
+    0x0250                      yes
+    0x02BF                      1
+    0x026B                      3
+    0x0267                      1
+    0x026E                      0
+    0x0274                      1
+    0x0276                      95
+    0x02A6                      (2940 bytes)
+    0x02A7                      (144 bytes)
+
+  Control: FormHeader (FormHeader)
+    Height     1134
+    BackColor  6567967
+    Name       "FormHeader"
+    GUID       {57BB70D3-732F-4348-923F-6850FC18564A}
+    0x0274     1
+    0x0276     95
+
+  Control: Auto_Header0 (Label)
+    OverlapFlags  93
+    TextAlign     1
+    Left          284
+    Top           284
+    Width         5954
+    Height        460
+    FontSize      18
+    BorderColor   6968388
+    ForeColor     16777215
+    Name          "Auto_Header0"
+    Caption       "Palm Grove Vets – Appointments"
+    FontName      "Calibri Light"
+    GUID          {6A3B970E-B349-41E0-93D4-0FA65B3885E2}
+    0x01CE        10921638
+    0x01DE        2
+    0x024A        284
+    0x024B        284
+    0x024C        6238
+    0x024D        744
+    0x0255        1
+    0x0256        1
+    0x0267        0
+    0x026B        2
+    0x026C        100
+    0x026E        -1
+
+  Control: Auto_LogoEmptyCell (EmptyCell)
+    Left        300
+    Top         60
+    Width       684
+    Height      460
+    Name        "Auto_LogoEmptyCell"
+    GUID        {8B5C60D6-E28F-41DA-9D40-00CB7FDB617E}
+    GroupTable  3
+    0x01CE      10921638
+    0x024A      300
+    0x024B      60
+    0x024C      984
+    0x024D      520
+    0x0257      1
+    GroupTable  3
+
+  Control: Auto_HeaderEmptyCell (EmptyCell)
+    Left        1044
+    Top         60
+    Width       9336
+    Height      460
+    Name        "Auto_HeaderEmptyCell"
+    GUID        {7C4641C7-4154-4FBF-9874-D25C2BCDAEB9}
+    GroupTable  3
+    0x01CE      10921638
+    0x01DE      2
+    0x024A      1044
+    0x024B      60
+    0x024C      10380
+    0x024D      520
+    0x0255      1
+    0x0256      1
+    0x0257      1
+    GroupTable  3
+
+  Control: Auto_Date (TextBox)
+    Enabled          NotDefault
+    Locked           NotDefault
+    OldBorderStyle   0
+    OverlapFlags     215
+    TextAlign        3
+    BackStyle        0
+    IMESentenceMode  3
+    Left             6407
+    Top              170
+    Height           300
+    BorderColor      10921638
+    ForeColor        16777215
+    Name             "Auto_Date"
+    ControlSource    "=Date()"
+    Format           "Short Date"
+    GUID             {FB783042-1E24-4407-880A-698EE277A361}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           6407
+    0x024B           170
+    0x024C           8108
+    0x024D           470
+    0x026E           -1
+    0x026F           100
+
+  Control: Auto_Time (TextBox)
+    Enabled          NotDefault
+    Locked           NotDefault
+    OldBorderStyle   0
+    OverlapFlags     85
+    TextAlign        3
+    BackStyle        0
+    IMESentenceMode  3
+    Left             6407
+    Top              567
+    Height           300
+    TabIndex         1
+    BorderColor      10921638
+    ForeColor        16777215
+    Name             "Auto_Time"
+    ControlSource    "=Time()"
+    Format           "Short Time"
+    GUID             {A653B4CE-2FFD-4430-B9F3-1123B045C96C}
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           6407
+    0x024B           567
+    0x024C           8108
+    0x024D           867
+    0x026E           -1
+    0x026F           100
+
+  Control: Detail (Detail)
+    Height     4272
+    BackColor  14348258
+    Name       "Detail"
+    GUID       {772CEDAD-8970-4358-9297-0B9F11965A10}
+    0x01DB     yes
+    0x023B     15921906
+    0x0274     1
+    0x0276     95
+
+  Control: APPOINTMENT ID (TextBox)
+    OverlapFlags     85
+    TextAlign        1
+    IMESentenceMode  3
+    Left             3686
+    Top              336
+    Width            4536
+    Height           348
+    TabIndex         6
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "APPOINTMENT ID"
+    ControlSource    "APPOINTMENT ID"
+    EventProcPrefix  "APPOINTMENT_ID"
+    GUID             {1E31251A-5EE7-4AC2-A241-AD266BF0EF33}
+    0x01C9           150
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           3686
+    0x024B           336
+    0x024C           8222
+    0x024D           684
+    0x0255           1
+    0x0256           1
+
+  Control: Label0 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             336
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label0"
+    Caption         "APPOINTMENT ID"
+    FontName        "Times New Roman"
+    GUID            {9DDE974A-8C58-4EAD-8DC8-5873230A1B66}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          336
+    0x024C          3455
+    0x024D          790
+    0x0267          -1
+
+  Control: PET ID (TextBox)
+    OverlapFlags     85
+    TextAlign        1
+    IMESentenceMode  3
+    Left             3686
+    Top              864
+    Width            4536
+    Height           348
+    TabIndex         5
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "PET ID"
+    ControlSource    "PET ID"
+    EventProcPrefix  "PET_ID"
+    GUID             {351EC78C-ABEE-4FE4-B75A-A05C9485D765}
+    0x01C9           150
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           3686
+    0x024B           864
+    0x024C           8222
+    0x024D           1212
+    0x0253           1
+    0x0254           1
+    0x0255           1
+    0x0256           1
+
+  Control: Label3 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             864
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label3"
+    Caption         "PET ID"
+    FontName        "Times New Roman"
+    GUID            {B36BD129-6BFE-416B-90F1-9C6E6A605F39}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          864
+    0x024C          3455
+    0x024D          1318
+    0x0253          1
+    0x0254          1
+    0x0267          -1
+
+  Control: APPOINTMENT DATE (TextBox)
+    OverlapFlags     85
+    TextAlign        1
+    IMESentenceMode  3
+    Left             3686
+    Top              1392
+    Width            4536
+    Height           348
+    TabIndex         4
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "APPOINTMENT DATE"
+    ControlSource    "APPOINTMENT DATE"
+    Format           "Short Date"
+    EventProcPrefix  "APPOINTMENT_DATE"
+    GUID             {5D0A4AF8-50D6-472A-BA2F-C1F954B417C2}
+    0x01C9           150
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           3686
+    0x024B           1392
+    0x024C           8222
+    0x024D           1740
+    0x0253           2
+    0x0254           2
+    0x0255           1
+    0x0256           1
+
+  Control: Label6 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             1392
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label6"
+    Caption         "APPOINTMENT DATE"
+    FontName        "Times New Roman"
+    GUID            {80124158-1244-45E4-8CB0-BCDE87D6AFB8}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          1392
+    0x024C          3455
+    0x024D          1846
+    0x0253          2
+    0x0254          2
+    0x0267          -1
+
+  Control: REASON (ComboBox)
+    LimitToList       NotDefault
+    RowSourceTypeInt  1
+    OverlapFlags      85
+    TextAlign         2
+    IMESentenceMode   3
+    Left              3686
+    Top               1920
+    Width             2268
+    Height            348
+    TabIndex          3
+    BorderColor       10921638
+    ForeColor         3484194
+    GUID              {6C3F82C3-3EBC-4044-9C08-C3ECDC6EEB83}
+    Name              "REASON"
+    ControlSource     "REASON"
+    RowSourceType     "Value List"
+    RowSource         "\"Check-up\";\"Vaccination\";\"Dental\";\"Surgery\";\"Grooming\""
+    0x01C9            150
+    0x01CE            10921638
+    LeftMargin        44
+    TopMargin         22
+    RightMargin       44
+    BottomMargin      22
+    0x0000            -1
+    0x024A            3686
+    0x024B            1920
+    0x024C            5954
+    0x024D            2268
+    0x0253            3
+    0x0254            3
+    0x0255            1
+    0x0256            1
+
+  Control: Label9 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             1920
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label9"
+    Caption         "REASON"
+    FontName        "Times New Roman"
+    GUID            {6AF3786D-11B2-4FAC-8B78-21D00AE2BD63}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          1920
+    0x024C          3455
+    0x024D          2374
+    0x0253          3
+    0x0254          3
+    0x0267          -1
+
+  Control: VET (ComboBox)
+    LimitToList       NotDefault
+    RowSourceTypeInt  1
+    OverlapFlags      85
+    TextAlign         2
+    IMESentenceMode   3
+    Left              3686
+    Top               2448
+    Width             2268
+    Height            348
+    TabIndex          2
+    BorderColor       10921638
+    ForeColor         3484194
+    GUID              {12C3EC76-2868-4ECD-BF51-FBE54F0FBF1B}
+    Name              "VET"
+    ControlSource     "VET"
+    RowSourceType     "Value List"
+    RowSource         "\"Dr Saleh\";\"Dr Patel\";\"Dr Mansour\""
+    0x01C9            150
+    0x01CE            10921638
+    LeftMargin        44
+    TopMargin         22
+    RightMargin       44
+    BottomMargin      22
+    0x0000            -1
+    0x024A            3686
+    0x024B            2448
+    0x024C            5954
+    0x024D            2796
+    0x0253            4
+    0x0254            4
+    0x0255            1
+    0x0256            1
+
+  Control: Label12 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             2448
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label12"
+    Caption         "VET"
+    FontName        "Times New Roman"
+    GUID            {84488D4B-F3A7-43E1-B37E-71340871732C}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          2448
+    0x024C          3455
+    0x024D          2902
+    0x0253          4
+    0x0254          4
+    0x0267          -1
+
+  Control: COST (TextBox)
+    OverlapFlags     85
+    TextAlign        1
+    IMESentenceMode  3
+    Left             3686
+    Top              2976
+    Width            4536
+    Height           348
+    TabIndex         1
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "COST"
+    ControlSource    "COST"
+    Format           "£#,##0.00;-£#,##0.00"
+    GUID             {E9BC3D8E-0014-4D51-BBDB-E8F039F8AD39}
+    0x01C9           150
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           3686
+    0x024B           2976
+    0x024C           8222
+    0x024D           3324
+    0x0253           5
+    0x0254           5
+    0x0255           1
+    0x0256           1
+    0x02BA           "£"
+
+  Control: Label15 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             2976
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label15"
+    Caption         "COST"
+    FontName        "Times New Roman"
+    GUID            {0651AE40-1973-4F9D-A6FC-712A71A9A805}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          2976
+    0x024C          3455
+    0x024D          3430
+    0x0253          5
+    0x0254          5
+    0x0267          -1
+
+  Control: PAID (CheckBox)
+    OverlapFlags   85
+    Left           3686
+    Top            3504
+    Width          567
+    Height         348
+    BorderColor    10921638
+    Name           "PAID"
+    ControlSource  "PAID"
+    GUID           {9CDBDCB9-91F8-48EB-AA9B-C14887B7042E}
+    0x01C9         150
+    0x01CE         10921638
+    0x0000         -1
+    0x024A         3686
+    0x024B         3504
+    0x024C         4253
+    0x024D         3852
+    0x0253         6
+    0x0254         6
+    0x0255         1
+    0x0256         1
+
+  Control: Label18 (Label)
+    OverlapFlags    85
+    TextAlign       1
+    TextFontFamily  18
+    Left            336
+    Top             3504
+    Width           3119
+    Height          454
+    FontSize        14
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    BorderColor     8355711
+    ForeColor       6710886
+    Name            "Label18"
+    Caption         "PAID"
+    FontName        "Times New Roman"
+    GUID            {271B86BF-76DF-4E7C-B439-E8C560078918}
+    0x01C9          150
+    0x01CE          10921638
+    0x024A          336
+    0x024B          3504
+    0x024C          3455
+    0x024D          3958
+    0x0253          6
+    0x0254          6
+    0x0267          -1
+
+  Control: FormFooter (FormFooter)
+    Height  1985
+    Name    "FormFooter"
+    GUID    {52E8B4D6-7D96-4477-9FBB-29D86919FDAA}
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: Image44 (Image)
+    PictureType  2
+    Left         4072
+    Top          737
+    Width        2268
+    Height       1134
+    BorderColor  10921638
+    Name         "Image44"
+    Picture      "PALM GROVE LOGO"
+    GUID         {00CD0232-C171-4127-8CCD-9BEF61174D55}
+    0x01CE       10921638
+    0x0000       -1
+    0x024A       4072
+    0x024B       737
+    0x024C       6340
+    0x024D       1871
+    TabIndex     1
+
+  Control: cmdSaveRecord (CommandButton)
+    OverlapFlags  85
+    Left          396
+    Top           113
+    Width         1212
+    Height        372
+    ForeColor     4210752
+    Name          "cmdSaveRecord"
+    Caption       "Save Record"
+    GUID          {57C7BA86-82BB-4FBA-8A92-AD3D6F154B86}
+    0x01CE        10921638
+    0x01EA        (256 bytes)
+    0x0000        -1
+    0x024A        396
+    0x024B        113
+    0x024C        1608
+    0x024D        485
+    BackColor     14461583
+    BorderColor   14461583
+    0x028C        15189940
+    0x0290        9917743
+    0x0294        4210752
+    0x0298        4210752
+    0x02BC        3
+    0x02BB        3
+    0x02BD        2
+    0x02BE        2

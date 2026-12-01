@@ -1,0 +1,588 @@
+Report: UNPAID TREATMENTS REPORT
+
+  Report Properties:
+    LayoutForPrint              NotDefault
+    DividingLines               NotDefault
+    AllowDesignChanges          NotDefault
+    DateGrouping                1
+    0x011B                      1
+    PictureAlignment            2
+    DatasheetGridlinesBehavior  3
+    GridY                       10
+    Width                       16104
+    DatasheetFontHeight         11
+    ItemSuffix                  41
+    Top                         480
+    Right                       7200
+    Bottom                      7728
+    DatasheetGridlinesColor     15132391
+    RecSrcDt                    46343.75067907407
+    GUID                        {334A3A70-3941-49A3-80EB-B31E1B8D5F98}
+    RecordSource                "UNPAID TREATMENTS"
+    DatasheetFontName           "Calibri"
+    PrtMip                      (56 bytes)
+    PrtDevMode                  (2876 bytes)
+    PrtDevNames                 (76 bytes)
+    FilterOnLoad                no
+    0x0230                      yes
+    0x0231                      1
+    0x023C                      15921906
+    0x0246                      0
+    0x0250                      yes
+    0x02BF                      1
+    0x026B                      3
+    0x0267                      1
+    0x026E                      0
+    0x0274                      1
+    0x0276                      95
+    0x02A6                      (2940 bytes)
+    0x02A7                      (144 bytes)
+
+  Control: ReportHeader (ReportHeader)
+    Name    "ReportHeader"
+    GUID    {CB9ACF45-27A7-46D2-81DF-3F95B9BE4218}
+    0x0274  1
+    0x0276  95
+    0x0268  2
+    0x0269  20
+
+  Control: Auto_Logo0 (Image)
+    Name            "Auto_Logo0"
+    PictureData     (160772 bytes)
+    ControlTipText  "Auto_Logo0"
+    Picture         "PAW PRINT.png"
+    GUID            {C149AB3B-2991-4C97-9E55-8AFF992506E1}
+    GroupTable      2
+    0x0000          -1
+    0x024A          60
+    0x024B          60
+    0x024C          744
+    0x024D          720
+    0x0254          1
+    0x0257          2
+    GroupTable      2
+
+  Control: Auto_Header0 (Label)
+    Name        "Auto_Header0"
+    Caption     "Unpaid Treatments – February and March"
+    FontName    "Times New Roman"
+    GUID        {BABD2CD2-AD32-4DDF-B5BD-D36F9A31EB4E}
+    GroupTable  2
+    0x01DE      2
+    0x024A      804
+    0x024B      60
+    0x024C      8172
+    0x024D      720
+    0x0254      1
+    0x0255      1
+    0x0256      1
+    0x0257      2
+    0x0267      -1
+    0x026B      2
+    0x026C      100
+    0x026E      2
+    0x026F      100
+    GroupTable  2
+
+  Control: Label38 (Label)
+    Name      "Label38"
+    Caption   "Palm Grove Vets"
+    FontName  "Times New Roman"
+    GUID      {601E374C-189D-4892-B033-2A97720D50D7}
+    0x024A    850
+    0x024B    850
+    0x024C    4365
+    0x024D    1304
+    0x0267    -1
+    0x026E    -1
+    0x026F    100
+
+  Control: Image39 (Image)
+    Name            "Image39"
+    PictureData     (173992 bytes)
+    ControlTipText  "Auto_Logo0"
+    Picture         "PALM GROVE LOGO.png"
+    GUID            {DA77C843-F711-40DD-BB18-5314EABD48F6}
+    GroupTable      3
+    0x0000          -1
+    0x024A          12072
+    0x024B          60
+    0x024C          14340
+    0x024D          1200
+    TabIndex        1
+    0x0254          1
+    0x0257          3
+    GroupTable      3
+
+  Control: PageHeaderSection (PageHeader)
+    Name    "PageHeaderSection"
+    GUID    {559FD440-C5DD-4BA9-B27D-DC4A24430115}
+    0x01DB  yes
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: Label0 (Label)
+    Name        "Label0"
+    Caption     "FIRST NAME"
+    FontName    "Times New Roman"
+    GUID        {8B024A05-F5E8-4A63-8834-7B5449A8700C}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      60
+    0x024B      60
+    0x024C      2101
+    0x024D      404
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Label1 (Label)
+    Name        "Label1"
+    Caption     "SURNAME"
+    FontName    "Times New Roman"
+    GUID        {91609B4A-B063-4C1B-98B9-2A19BA316381}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      2172
+    0x024B      60
+    0x024C      4212
+    0x024D      404
+    0x0255      1
+    0x0256      1
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Label2 (Label)
+    Name        "Label2"
+    Caption     "MOBILE"
+    FontName    "Times New Roman"
+    GUID        {CB10FFAC-2E98-4465-9319-13247AD14411}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      4284
+    0x024B      60
+    0x024C      6324
+    0x024D      404
+    0x0255      2
+    0x0256      2
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Label3 (Label)
+    Name        "Label3"
+    Caption     "PET NAME"
+    FontName    "Times New Roman"
+    GUID        {FD65ECF3-571D-4923-975E-8C04EC9071C8}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      6396
+    0x024B      60
+    0x024C      8436
+    0x024D      404
+    0x0255      3
+    0x0256      3
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Label4 (Label)
+    Name        "Label4"
+    Caption     "APPOINTMENT DATE"
+    FontName    "Times New Roman"
+    GUID        {EE0EA758-AB9D-430C-BBC8-5B6652AFF8B4}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      8508
+    0x024B      60
+    0x024C      11060
+    0x024D      404
+    0x0255      4
+    0x0256      4
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Label5 (Label)
+    Name        "Label5"
+    Caption     "REASON"
+    FontName    "Times New Roman"
+    GUID        {4D12B8A6-2272-4188-8BE6-816B564BF032}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      11136
+    0x024B      60
+    0x024C      13176
+    0x024D      404
+    0x0255      5
+    0x0256      5
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Label6 (Label)
+    Name        "Label6"
+    Caption     "COST"
+    FontName    "Times New Roman"
+    GUID        {90CD516A-17CA-47FA-ADBC-ED3D3A90D4E9}
+    GroupTable  1
+    0x01CD      1
+    0x01CE      10921638
+    0x024A      13248
+    0x024B      60
+    0x024C      15288
+    0x024D      404
+    0x0255      6
+    0x0256      6
+    0x0257      1
+    0x0267      -1
+    0x026E      -1
+    0x026F      100
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: Detail (Detail)
+    Name    "Detail"
+    GUID    {1FF971ED-BDDE-4F7D-B5C5-B192B4944206}
+    0x01DB  yes
+    0x023B  15921906
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: FIRST NAME (TextBox)
+    Name             "FIRST NAME"
+    ControlSource    "FIRST NAME"
+    EventProcPrefix  "FIRST_NAME"
+    GUID             {D0766D5F-0F1D-4FAA-9689-9D2C86DA401D}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           60
+    0x024B           36
+    0x024C           2101
+    0x024D           384
+    0x0253           1
+    0x0254           1
+    0x0257           1
+    0x0271           1
+    0x0273           65
+    GroupTable       1
+
+  Control: SURNAME (TextBox)
+    Name           "SURNAME"
+    ControlSource  "SURNAME"
+    GUID           {91F56A4C-9EB4-44B1-BA22-32BD9E510A99}
+    GroupTable     1
+    0x01CE         10921638
+    0x0000         -1
+    0x024A         2172
+    0x024B         36
+    0x024C         4212
+    0x024D         384
+    0x0253         1
+    0x0254         1
+    0x0255         1
+    0x0256         1
+    0x0257         1
+    0x0271         1
+    0x0273         65
+    GroupTable     1
+
+  Control: MOBILE (TextBox)
+    Name           "MOBILE"
+    ControlSource  "MOBILE"
+    GUID           {92A47D77-41F3-41EC-90FE-AD000BC16DBB}
+    GroupTable     1
+    0x01CE         10921638
+    0x0000         -1
+    0x024A         4284
+    0x024B         36
+    0x024C         6324
+    0x024D         384
+    0x0253         1
+    0x0254         1
+    0x0255         2
+    0x0256         2
+    0x0257         1
+    0x0271         1
+    0x0273         65
+    GroupTable     1
+
+  Control: PET NAME (TextBox)
+    Name             "PET NAME"
+    ControlSource    "PET NAME"
+    EventProcPrefix  "PET_NAME"
+    GUID             {458D13CD-FD90-4F19-84ED-13FFBAD2D37F}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           6396
+    0x024B           36
+    0x024C           8436
+    0x024D           384
+    0x0253           1
+    0x0254           1
+    0x0255           3
+    0x0256           3
+    0x0257           1
+    0x0271           1
+    0x0273           65
+    GroupTable       1
+
+  Control: APPOINTMENT DATE (TextBox)
+    Name             "APPOINTMENT DATE"
+    ControlSource    "APPOINTMENT DATE"
+    Format           "Short Date"
+    EventProcPrefix  "APPOINTMENT_DATE"
+    GUID             {746CB655-0575-4407-AB72-DF917AD685FF}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           8508
+    0x024B           36
+    0x024C           11060
+    0x024D           384
+    0x0253           1
+    0x0254           1
+    0x0255           4
+    0x0256           4
+    0x0257           1
+    0x0271           1
+    0x0273           65
+    GroupTable       1
+
+  Control: REASON (ComboBox)
+    Name           "REASON"
+    ControlSource  "REASON"
+    RowSourceType  "Value List"
+    RowSource      "\"Check-up\";\"Vaccination\";\"Dental\";\"Surgery\";\"Grooming\""
+    GroupTable     1
+    0x01CE         10921638
+    CanGrow        yes
+    CanShrink      yes
+    LeftMargin     44
+    TopMargin      22
+    RightMargin    44
+    BottomMargin   22
+    0x0000         -1
+    0x024A         11136
+    0x024B         36
+    0x024C         13176
+    0x024D         384
+    0x0253         1
+    0x0254         1
+    0x0255         5
+    0x0256         5
+    0x0257         1
+    0x0271         1
+    0x0273         65
+    GroupTable     1
+
+  Control: COST (TextBox)
+    Name           "COST"
+    ControlSource  "COST"
+    Format         "£#,##0.00;-£#,##0.00"
+    GUID           {58D42E4B-0622-43CE-A78D-1A89951AA469}
+    GroupTable     1
+    0x01CE         10921638
+    0x0000         -1
+    0x024A         13248
+    0x024B         36
+    0x024C         15288
+    0x024D         384
+    0x0253         1
+    0x0254         1
+    0x0255         6
+    0x0256         6
+    0x0257         1
+    0x0271         1
+    0x0273         65
+    GroupTable     1
+    0x02BA         "£"
+
+  Control: PageFooterSection (PageFooter)
+    Name    "PageFooterSection"
+    GUID    {B60BEDC3-C03E-4F78-AAEC-C13AD8F36329}
+    0x01DB  yes
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: Label40 (Label)
+    Name     "Label40"
+    Caption  "Palm Grove Vets     Name: MODEL ANSWER     Candidate number: 0001     Centre number: 99999"
+    GUID     {66B96BE2-F142-4A63-95B3-C6E5042FD10A}
+    0x024A   226
+    0x024B   113
+    0x024C   10432
+    0x024D   413
+    0x026E   -1
+    0x026F   100
+
+  Control: ReportFooter (ReportFooter)
+    Name    "ReportFooter"
+    GUID    {1878E064-9E8A-428A-B0E7-A8E1B8ECD61F}
+    0x01DB  yes
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: EmptyCell21 (0x1B7F)
+    Name        "EmptyCell21"
+    GUID        {13B552EE-0C34-4801-875D-5F08E93FF7B4}
+    GroupTable  1
+    0x01CE      10921638
+    0x024A      60
+    0x024B      156
+    0x024C      2101
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: EmptyCell22 (0x1B7F)
+    Name        "EmptyCell22"
+    GUID        {A5719D87-3CFE-4737-807F-C3DE1453C14B}
+    GroupTable  1
+    0x01CE      10921638
+    0x024A      2172
+    0x024B      156
+    0x024C      4212
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0255      1
+    0x0256      1
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: EmptyCell23 (0x1B7F)
+    Name        "EmptyCell23"
+    GUID        {67679858-C85F-481D-BD32-E2B989635D00}
+    GroupTable  1
+    0x01CE      10921638
+    0x024A      4284
+    0x024B      156
+    0x024C      6324
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0255      2
+    0x0256      2
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: EmptyCell24 (0x1B7F)
+    Name        "EmptyCell24"
+    GUID        {027EE0A8-E38C-42D6-9CAD-99690BCB4C97}
+    GroupTable  1
+    0x01CE      10921638
+    0x024A      6396
+    0x024B      156
+    0x024C      8436
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0255      3
+    0x0256      3
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: EmptyCell25 (0x1B7F)
+    Name        "EmptyCell25"
+    GUID        {2031B839-9C8F-4EB2-9AA1-381B5F431207}
+    GroupTable  1
+    0x01CE      10921638
+    0x024A      8508
+    0x024B      156
+    0x024C      11060
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0255      4
+    0x0256      4
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: EmptyCell26 (0x1B7F)
+    Name        "EmptyCell26"
+    GUID        {9A5F343A-B097-433E-B677-F9473021B1CC}
+    GroupTable  1
+    0x01CE      10921638
+    0x024A      11136
+    0x024B      156
+    0x024C      13176
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0255      5
+    0x0256      5
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1
+
+  Control: EmptyCell37 (0x1B7F)
+    Name        "EmptyCell37"
+    GUID        {BFE87B9D-29EE-4235-BE86-87C23BD2A49C}
+    GroupTable  1
+    0x01CB      1
+    0x01CE      10921638
+    0x01D0      2
+    0x024A      13248
+    0x024B      156
+    0x024C      15288
+    0x024D      396
+    0x0253      2
+    0x0254      2
+    0x0255      6
+    0x0256      6
+    0x0257      1
+    0x0271      1
+    0x0273      65
+    GroupTable  1

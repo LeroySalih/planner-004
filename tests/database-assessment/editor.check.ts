@@ -74,6 +74,7 @@ function pureChecks() {
     { source: 'database', slot: 'database', sections: ['tables', 'fields', 'records:OWNERS', 'records:PETS', 'query:MICROCHIP REMINDER'], required: true },
     { source: 'database', slot: 'database' },
     { source: 'database', slot: 'database', sections: ['records:APPOINTMENTS'] },
+    { source: 'database', slot: 'database', sections: ['forms', 'form:APPOINTMENT FORM', 'report:UNPAID TREATMENTS REPORT'] },
     { source: 'evidence_section', slot: 'evidence', heading: 'B1', want: 'text', required: true },
     { source: 'reference_file', fileName: 'MARK SCHEME.pdf' },
   ]
@@ -92,16 +93,19 @@ function pureChecks() {
       && first.recordTables === 'OWNERS, PETS' && first.queryNames === 'MICROCHIP REMINDER' && first.required,
     JSON.stringify(first),
   )
+  check('form:X and report:X go in their own boxes; forms is a checkbox',
+    drafts[3].formNames === 'APPOINTMENT FORM' && drafts[3].reportNames === 'UNPAID TREATMENTS REPORT' && JSON.stringify(drafts[3].databaseSections) === '["forms"]',
+    JSON.stringify(drafts[3]))
   check('a database source with no sections drafts with the default sections ticked', drafts[1].databaseSections.length === 9 && !drafts[1].databaseSections.includes('records'), JSON.stringify(drafts[1]))
   const back = fromDraftSources(drafts, '1a')
   check('fromDraftSources(toDraftSources(x)) gives the stored sources back', JSON.stringify(back) === JSON.stringify(canonical.evidence[0]), JSON.stringify(back))
   check('toDraftSources(fromDraftSources(x)) round-trips the drafts', JSON.stringify(toDraftSources(back as never).map(({ id: _id, ...rest }) => rest)) === JSON.stringify(drafts.map(({ id: _id, ...rest }) => rest)))
 
-  const typed = { ...newDraftSource('database', SLOTS as never), recordTables: ' OWNERS , owners, PETS,, ', queryNames: 'QUERY ONE' }
+  const typed = { ...newDraftSource('database', SLOTS as never), recordTables: ' OWNERS , owners, PETS,, ', queryNames: 'QUERY ONE', formNames: 'MY FORM, my form', reportNames: ' MY REPORT ' }
   const typedStored = fromDraftSources([typed], '1a')[0] as { sections?: string[] }
   check(
-    'the text boxes give records:X and query:X, trimmed, a repeated name (any case) once',
-    JSON.stringify(typedStored.sections?.filter((s) => s.includes(':'))) === '["records:OWNERS","records:PETS","query:QUERY ONE"]',
+    'the text boxes give records:X, query:X, form:X and report:X, trimmed, a repeated name (any case) once',
+    JSON.stringify(typedStored.sections?.filter((s) => s.includes(':'))) === '["records:OWNERS","records:PETS","query:QUERY ONE","form:MY FORM","report:MY REPORT"]',
     JSON.stringify(typedStored),
   )
   const untouched = fromDraftSources([newDraftSource('database', SLOTS as never)], '1a')[0]

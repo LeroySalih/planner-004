@@ -247,11 +247,13 @@ async function main() {
       && DATABASE_MARK_SYSTEM.includes('These are labels for filing marks, not standards to mark against')
       && DATABASE_MARK_SYSTEM.includes('Never write the pupil\'s name')
       && DATABASE_MARK_SYSTEM.includes('The evidence_note is for the teacher only'))
-  check('…report facts are exact, criteria dates are month first, design only from screenshots',
+  check('…report facts are exact, criteria dates are month first, form and report design from the report, unknowns not inferred',
     DATABASE_MARK_SYSTEM.includes('These are exact facts')
       && DATABASE_MARK_SYSTEM.includes('#m/d/yyyy#')
-      && DATABASE_MARK_SYSTEM.includes('The report cannot show the design of a form or report')
-      && /Judge these only from a screenshot that shows them, never from the report, and never infer them\./.test(DATABASE_MARK_SYSTEM))
+      && DATABASE_MARK_SYSTEM.includes('judge a form\'s or report\'s design from them')
+      && DATABASE_MARK_SYSTEM.includes('sorting and grouping levels')
+      && /A value given as "not set" or "not read" is not known: never infer it/.test(DATABASE_MARK_SYSTEM)
+      && !DATABASE_MARK_SYSTEM.includes('The report cannot show the design of a form or report'))
 
   const modelDb = await readFile(path.join(FIXTURES, 'palm-grove-model-answer.accdb'))
   const startDb = await readFile(path.join(FIXTURES, 'palm-grove-start.accdb'))
@@ -380,8 +382,9 @@ async function main() {
       labels(six).join('|') === 'EVIDENCE 6, SCREENSHOT 1:|EVIDENCE 6, SCREENSHOT 2:'
         && inline(six).every((part) => /^image\/(png|jpeg)$/.test(part.inline_data!.mime_type)), labels(six).join('|'))
     check('…no database report, no typed text', !/DATABASE REPORT|TYPED TEXT/.test(evidenceText(six)), evidenceText(six))
-    check('…and the system prompt says design is judged from screenshots only',
-      (six.systemText ?? '').includes('The report cannot show the design of a form or report'))
+    check('…and the system prompt says form and report design is read from the report, unknown values from screenshots',
+      (six.systemText ?? '').includes('judge a form\'s or report\'s design from them')
+        && (six.systemText ?? '').includes('judge that condition from a screenshot only'))
 
     const b1 = req('B1')!
     check('Section B part: the typed text only', Boolean(b1Text) && textOf(b1).includes(`EVIDENCE B1, TYPED TEXT (evidence.docx):\n${b1Text}`)
@@ -395,8 +398,13 @@ async function main() {
     const everything = [...captured.map((c) => textOf(c.request)), ...markRows.map((r) => JSON.stringify(r))]
     check('no pupil file name reaches the model or the job rows',
       everything.every((t) => !t.includes(DB_NAME) && !t.includes(DOC_NAME) && !t.includes('Pupil-Smith')))
+    // The report's own design may hold a name the pupil typed into it (the
+    // model answer's page footer label "… Name: MODEL ANSWER …", which the
+    // mark scheme asks for): that is the work being marked, as in a
+    // screenshot. The evidence document's unplaced Name / Class lines never are.
+    const outsideDesign = (t: string) => t.replace(/caption \\?"Palm Grove Vets {5}Name: MODEL ANSWER[^"\\]*\\?"/g, '')
     check('no unplaced Name line reaches the model or the job rows',
-      everything.every((t) => !/\bName\s*:/.test(t) && unplacedLines.every((l) => !t.includes(l))))
+      everything.every((t) => !/\bName\s*:/.test(outsideDesign(t)) && unplacedLines.every((l) => !t.includes(l))))
     check('no base64 on the job rows', markRows.every((r) => !hasBase64(r.model_request) && !hasBase64(r.model_response)))
     const d3Row = markRows.find((r) => r.model_request.label === 'D3')?.model_request
     check('the job row stores the database system prompt and the block key',

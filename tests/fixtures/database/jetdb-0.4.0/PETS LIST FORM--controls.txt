@@ -1,0 +1,17 @@
+FormHeader	FormHeader	0
+Label0	Label	1
+Label1	Label	2
+Label2	Label	3
+Label3	Label	4
+Label4	Label	5
+Label5	Label	6
+Auto_Logo0	Image	7
+Auto_Header0	Label	8
+Detail	Detail	9
+PET ID	TextBox	10
+OWNER ID	TextBox	11
+PET NAME	TextBox	12
+SPECIES	ComboBox	13
+DATE OF BIRTH	TextBox	14
+MICROCHIPPED	CheckBox	15
+FormFooter	FormFooter	16

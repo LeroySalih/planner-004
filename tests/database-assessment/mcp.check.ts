@@ -315,7 +315,7 @@ async function main() {
       narrowed.slots.length === 1 && /MICROCHIP REMINDER/.test(narrowRead?.description ?? '') && !/^TABLES/.test(narrowRead?.description ?? '')
         && !/RECORDS IN/.test(narrowRead?.description ?? ''),
       String(narrowRead?.description).slice(0, 120))
-    ;[ok, detail] = await refused(() => getPracticalAssessmentEvidence({ activityId: ACT, pupilId: PUPIL, sections: ['tables', 'master'] }), /Unknown database section: "master"\. Use tables, fields, .*records:TABLE or query:NAME/)
+    ;[ok, detail] = await refused(() => getPracticalAssessmentEvidence({ activityId: ACT, pupilId: PUPIL, sections: ['tables', 'master'] }), /Unknown database section: "master"\. Use tables, fields, .*records:TABLE, query:NAME, form:NAME or report:NAME/)
     check('presentation sections are refused on a database assessment, listing the valid ones', ok, detail)
 
     // --- get_assessment_activity -----------------------------------------------------------

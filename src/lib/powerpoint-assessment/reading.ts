@@ -111,7 +111,7 @@ import type { PracticalUploadSlot, PracticalUploadSlotKind } from "@/types"
 /** Bump when a reader's output changes, so stored evidence is read again. */
 export const READER_VERSION = "powerpoint-reader-2"
 /** The database reader's part of an accdb file's cache key: bump when src/lib/accdb's output changes. */
-export const DATABASE_READER_VERSION = "database-reader-1"
+export const DATABASE_READER_VERSION = "database-reader-2"
 /** The evidence document reader's part of a .docx file's cache key: bump when src/lib/docx/evidence.ts's output changes. */
 export const EVIDENCE_DOC_READER_VERSION = "evidence-doc-reader-3"
 /** Characters of a PDF's text kept. */
@@ -990,13 +990,31 @@ const DATABASE_SECTION_NAMES: Record<string, string> = {
   changes: "changes from the starting database",
   queries: "saved queries",
   objects: "forms and reports",
+  forms: "form designs",
+  reports: "report designs",
   warnings: "warnings",
 }
 
 function databaseSectionName(selector: DatabaseSectionSelector) {
   if (selector.key === "records" && selector.name !== null) return `records in ${selector.name}`
   if (selector.key === "query" && selector.name !== null) return `query ${selector.name}`
+  if (selector.key === "form" && selector.name !== null) return `form ${selector.name}`
+  if (selector.key === "report" && selector.name !== null) return `report ${selector.name}`
   return DATABASE_SECTION_NAMES[selector.key] ?? selector.key
+}
+
+/** The reason a required database source is blank, for each named part the pupil's database lacks. */
+function absentDatabasePart(absent: { kind: "table" | "query" | "form" | "report"; name: string }) {
+  switch (absent.kind) {
+    case "query":
+      return `There is no saved query called ${absent.name} in your database.`
+    case "form":
+      return `There is no form called ${absent.name} in your database.`
+    case "report":
+      return `There is no report called ${absent.name} in your database.`
+    default:
+      return `There is no table called ${absent.name} in your database.`
+  }
 }
 
 function sectionName(selector: PresentationSectionSelector) {
@@ -1094,11 +1112,7 @@ function findSource(source: QuestionEvidence, label: string, slots: SlotRead[]):
     const what = source.sections ? selectors.map(databaseSectionName).join(", ") : "every part but records"
     const absent = found.flatMap((section) => (section.absent ? [section.absent] : []))
     const missing = absent.length > 0
-      ? absent
-          .map((a) => a.kind === "query"
-            ? `There is no saved query called ${a.name} in your database.`
-            : `There is no table called ${a.name} in your database.`)
-          .join(" ")
+      ? absent.map(absentDatabasePart).join(" ")
       : undefined
     return {
       present,

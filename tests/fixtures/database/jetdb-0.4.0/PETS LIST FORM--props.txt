@@ -1,0 +1,476 @@
+Form: PETS LIST FORM
+
+  Form Properties:
+    DividingLines               NotDefault
+    AllowDesignChanges          NotDefault
+    PictureAlignment            2
+    DatasheetGridlinesBehavior  3
+    GridY                       10
+    Width                       14242
+    DatasheetFontHeight         11
+    ItemSuffix                  20
+    Top                         480
+    Right                       11760
+    Bottom                      7908
+    DatasheetGridlinesColor     15132391
+    RecSrcDt                    46343.7490690625
+    GUID                        {377B06D1-BD2D-4E73-A120-BE3567FC3DCF}
+    RecordSource                "PETS"
+    DatasheetFontName           "Calibri"
+    PrtMip                      (56 bytes)
+    PrtDevMode                  (2876 bytes)
+    PrtDevNames                 (76 bytes)
+    AllowDatasheetView          no
+    FilterOnLoad                no
+    0x022F                      no
+    0x0231                      1
+    0x023C                      15921906
+    0x0246                      0
+    0x0250                      yes
+    0x02BF                      1
+    0x026B                      3
+    0x0267                      1
+    0x026E                      0
+    0x0274                      1
+    0x0276                      95
+    0x02A6                      (2940 bytes)
+    0x02A7                      (144 bytes)
+
+  Control: FormHeader (FormHeader)
+    Height     1080
+    BackColor  15064278
+    Name       "FormHeader"
+    GUID       {6F403D92-B31A-4FA1-AE28-C1C9A97E91EE}
+    0x01DB     yes
+    0x0274     1
+    0x0276     95
+    0x0268     2
+    0x0269     20
+
+  Control: Label0 (Label)
+    OldBorderStyle  1
+    BorderWidth     2
+    OverlapFlags    85
+    Left            336
+    Top             708
+    Width           1440
+    Height          348
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    ForeColor       6710886
+    Name            "Label0"
+    Caption         "PET ID"
+    GUID            {EBE9FED3-07B4-4945-A526-CC060C4BD5A1}
+    GroupTable      1
+    0x01CE          10921638
+    0x024A          336
+    0x024B          708
+    0x024C          1776
+    0x024D          1056
+    0x0257          1
+    0x026B          -1
+    0x026C          100
+    GroupTable      1
+
+  Control: Label1 (Label)
+    OldBorderStyle  1
+    BorderWidth     2
+    OverlapFlags    85
+    Left            1836
+    Top             708
+    Width           3012
+    Height          348
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    ForeColor       6710886
+    Name            "Label1"
+    Caption         "OWNER ID"
+    GUID            {B8CDDDE7-9CF5-4248-8DDE-90320FBF1273}
+    GroupTable      1
+    0x01CE          10921638
+    0x024A          1836
+    0x024B          708
+    0x024C          4848
+    0x024D          1056
+    0x0255          1
+    0x0256          1
+    0x0257          1
+    0x026B          -1
+    0x026C          100
+    GroupTable      1
+
+  Control: Label2 (Label)
+    OldBorderStyle  1
+    BorderWidth     2
+    OverlapFlags    85
+    Left            4908
+    Top             708
+    Width           3012
+    Height          348
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    ForeColor       6710886
+    Name            "Label2"
+    Caption         "PET NAME"
+    GUID            {7B2D0CB7-EE8D-4426-A7A5-B3CF7F7C3407}
+    GroupTable      1
+    0x01CE          10921638
+    0x024A          4908
+    0x024B          708
+    0x024C          7920
+    0x024D          1056
+    0x0255          2
+    0x0256          2
+    0x0257          1
+    0x026B          -1
+    0x026C          100
+    GroupTable      1
+
+  Control: Label3 (Label)
+    OldBorderStyle  1
+    BorderWidth     2
+    OverlapFlags    85
+    Left            7980
+    Top             708
+    Width           3012
+    Height          348
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    ForeColor       6710886
+    Name            "Label3"
+    Caption         "SPECIES"
+    GUID            {F35DBB2D-F81D-4535-B2F8-D548CF9CD278}
+    GroupTable      1
+    0x01CE          10921638
+    0x024A          7980
+    0x024B          708
+    0x024C          10992
+    0x024D          1056
+    0x0255          3
+    0x0256          3
+    0x0257          1
+    0x026B          -1
+    0x026C          100
+    GroupTable      1
+
+  Control: Label4 (Label)
+    OldBorderStyle  1
+    BorderWidth     2
+    OverlapFlags    85
+    Left            11052
+    Top             708
+    Width           1528
+    Height          348
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    ForeColor       6710886
+    Name            "Label4"
+    Caption         "DATE OF BIRTH"
+    GUID            {3A1885ED-68B7-4211-A1B9-C55D64AC6915}
+    GroupTable      1
+    0x01CE          10921638
+    0x024A          11052
+    0x024B          708
+    0x024C          12580
+    0x024D          1056
+    0x0255          4
+    0x0256          4
+    0x0257          1
+    0x026B          -1
+    0x026C          100
+    GroupTable      1
+
+  Control: Label5 (Label)
+    OldBorderStyle  1
+    BorderWidth     2
+    OverlapFlags    85
+    Left            12636
+    Top             708
+    Width           1576
+    Height          348
+    LeftMargin      44
+    TopMargin       22
+    RightMargin     44
+    BottomMargin    22
+    ForeColor       6710886
+    Name            "Label5"
+    Caption         "MICROCHIPPED"
+    GUID            {C12815B8-241E-49AA-8995-4A04FAE1300C}
+    GroupTable      1
+    0x01CE          10921638
+    0x024A          12636
+    0x024B          708
+    0x024C          14212
+    0x024D          1056
+    0x0255          5
+    0x0256          5
+    0x0257          1
+    0x026B          -1
+    0x026C          100
+    GroupTable      1
+
+  Control: Auto_Logo0 (Image)
+    SizeMode     0
+    Left         300
+    Top          60
+    Width        684
+    Height       460
+    BorderColor  10921638
+    Name         "Auto_Logo0"
+    PictureData  (9112 bytes)
+    GUID         {91D71334-BDAC-4C84-9038-DEF9D7B60B30}
+    GroupTable   2
+    0x01CE       10921638
+    0x0000       -1
+    0x024A       300
+    0x024B       60
+    0x024C       984
+    0x024D       520
+    0x0257       2
+    GroupTable   2
+
+  Control: Auto_Header0 (Label)
+    OverlapFlags  85
+    TextAlign     1
+    Left          1044
+    Top           60
+    Width         11460
+    Height        460
+    FontSize      18
+    BorderColor   6968388
+    ForeColor     6968388
+    Name          "Auto_Header0"
+    Caption       "Palm Grove Vets – Pets"
+    FontName      "Calibri Light"
+    GUID          {F59AC3DB-AE0B-4844-A61E-442C26D8EEB8}
+    GroupTable    2
+    0x01CE        10921638
+    0x01DE        2
+    0x024A        1044
+    0x024B        60
+    0x024C        12504
+    0x024D        520
+    0x0255        1
+    0x0256        1
+    0x0257        2
+    0x0267        0
+    0x026B        2
+    0x026C        100
+    0x026E        2
+    0x026F        100
+    GroupTable    2
+
+  Control: Detail (Detail)
+    Height  630
+    Name    "Detail"
+    GUID    {490C64E3-F129-405E-A51F-AED209D7BB91}
+    0x01DB  yes
+    0x023B  15921906
+    0x0274  1
+    0x0276  95
+    0x0268  1
+
+  Control: PET ID (TextBox)
+    OverlapFlags     85
+    IMESentenceMode  3
+    Left             336
+    Top              36
+    Width            1440
+    Height           564
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "PET ID"
+    ControlSource    "PET ID"
+    EventProcPrefix  "PET_ID"
+    GUID             {3372ABD7-AA2F-4D9C-9510-57E39161FB20}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           336
+    0x024B           36
+    0x024C           1776
+    0x024D           600
+    0x0253           1
+    0x0254           1
+    0x0257           1
+    GroupTable       1
+
+  Control: OWNER ID (TextBox)
+    OverlapFlags     85
+    IMESentenceMode  3
+    Left             1836
+    Top              36
+    Width            3012
+    Height           564
+    TabIndex         1
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "OWNER ID"
+    ControlSource    "OWNER ID"
+    EventProcPrefix  "OWNER_ID"
+    GUID             {6B3EAFA7-E095-4A83-AAA5-B5A186A49D57}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           1836
+    0x024B           36
+    0x024C           4848
+    0x024D           600
+    0x0253           1
+    0x0254           1
+    0x0255           1
+    0x0256           1
+    0x0257           1
+    GroupTable       1
+
+  Control: PET NAME (TextBox)
+    OverlapFlags     85
+    IMESentenceMode  3
+    Left             4908
+    Top              36
+    Width            3012
+    Height           564
+    TabIndex         2
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "PET NAME"
+    ControlSource    "PET NAME"
+    EventProcPrefix  "PET_NAME"
+    GUID             {971ECB7B-0A54-402A-A51D-84B056945F15}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           4908
+    0x024B           36
+    0x024C           7920
+    0x024D           600
+    0x0253           1
+    0x0254           1
+    0x0255           2
+    0x0256           2
+    0x0257           1
+    GroupTable       1
+
+  Control: SPECIES (ComboBox)
+    LimitToList       NotDefault
+    RowSourceTypeInt  1
+    OverlapFlags      85
+    IMESentenceMode   3
+    Left              7980
+    Top               36
+    Width             3012
+    Height            564
+    TabIndex          3
+    BorderColor       10921638
+    ForeColor         3484194
+    GUID              {8A95FB24-2102-4B2C-A7FF-F7F5B7ECB995}
+    Name              "SPECIES"
+    ControlSource     "SPECIES"
+    RowSourceType     "Value List"
+    RowSource         "\"Cat\";\"Dog\";\"Rabbit\";\"Bird\";\"Tortoise\""
+    GroupTable        1
+    0x01CE            10921638
+    LeftMargin        44
+    TopMargin         22
+    RightMargin       44
+    BottomMargin      22
+    0x0000            -1
+    0x024A            7980
+    0x024B            36
+    0x024C            10992
+    0x024D            600
+    0x0253            1
+    0x0254            1
+    0x0255            3
+    0x0256            3
+    0x0257            1
+    GroupTable        1
+
+  Control: DATE OF BIRTH (TextBox)
+    OverlapFlags     85
+    IMESentenceMode  3
+    Left             11052
+    Top              36
+    Width            1528
+    Height           564
+    TabIndex         4
+    LeftMargin       44
+    TopMargin        22
+    RightMargin      44
+    BottomMargin     22
+    BorderColor      10921638
+    ForeColor        4210752
+    Name             "DATE OF BIRTH"
+    ControlSource    "DATE OF BIRTH"
+    Format           "Short Date"
+    EventProcPrefix  "DATE_OF_BIRTH"
+    GUID             {DA5D4FED-EFD5-40F2-94A8-B5ABB3F8D3E2}
+    GroupTable       1
+    0x01CE           10921638
+    0x0000           -1
+    0x024A           11052
+    0x024B           36
+    0x024C           12580
+    0x024D           600
+    0x0253           1
+    0x0254           1
+    0x0255           4
+    0x0256           4
+    0x0257           1
+    GroupTable       1
+
+  Control: MICROCHIPPED (CheckBox)
+    OverlapFlags   85
+    Left           12636
+    Top            36
+    Width          1576
+    Height         564
+    TabIndex       5
+    BorderColor    10921638
+    Name           "MICROCHIPPED"
+    ControlSource  "MICROCHIPPED"
+    GUID           {856AD034-1EB0-4372-95B3-4D1B99151335}
+    GroupTable     1
+    0x01CE         10921638
+    0x0000         -1
+    0x024A         12636
+    0x024B         36
+    0x024C         14212
+    0x024D         600
+    0x0253         1
+    0x0254         1
+    0x0255         5
+    0x0256         5
+    0x0257         1
+    GroupTable     1
+
+  Control: FormFooter (FormFooter)
+    Height  0
+    Name    "FormFooter"
+    GUID    {A9424F4A-C2AF-43EF-8FEC-4A0617A0F259}
+    0x01DB  yes
+    0x0274  1
+    0x0276  95
+    0x0268  1

@@ -1,0 +1,24 @@
+FormHeader	FormHeader	0
+Auto_Header0	Label	1
+Auto_LogoEmptyCell	EmptyCell	2
+Auto_HeaderEmptyCell	EmptyCell	3
+Auto_Date	TextBox	4
+Auto_Time	TextBox	5
+Detail	Detail	6
+APPOINTMENT ID	TextBox	7
+Label0	Label	8
+PET ID	TextBox	9
+Label3	Label	10
+APPOINTMENT DATE	TextBox	11
+Label6	Label	12
+REASON	ComboBox	13
+Label9	Label	14
+VET	ComboBox	15
+Label12	Label	16
+COST	TextBox	17
+Label15	Label	18
+PAID	CheckBox	19
+Label18	Label	20
+FormFooter	FormFooter	21
+Image44	Image	22
+cmdSaveRecord	CommandButton	23

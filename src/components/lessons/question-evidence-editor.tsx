@@ -6,6 +6,7 @@ import {
   DATABASE_SECTION_KEYS,
   DEFAULT_DATABASE_SECTIONS,
   databaseNameKey,
+  NAME_ONLY_DATABASE_KEYS,
   parseDatabaseSection,
   type DatabaseSectionKey,
 } from "@/lib/accdb/section-selectors"
@@ -49,6 +50,10 @@ export interface DraftEvidenceSource {
   recordTables: string
   /** database: "MICROCHIP REMINDER, …" adds query:MICROCHIP REMINDER, …. */
   queryNames: string
+  /** database: "APPOINTMENT FORM, …" adds form:APPOINTMENT FORM, …. */
+  formNames: string
+  /** database: "UNPAID TREATMENTS REPORT, …" adds report:UNPAID TREATMENTS REPORT, …. */
+  reportNames: string
   /** slide_images: the slides to picture; empty for every slide. */
   slides: string
   heading: string
@@ -87,8 +92,8 @@ const SECTION_LABELS: Record<PresentationSectionKey, string> = {
   warnings: "Warnings",
 }
 
-/** The database sections a checkbox stands for; query needs a name, so it is a text box. */
-const DATABASE_CHECKBOX_KEYS = DATABASE_SECTION_KEYS.filter((key) => key !== "query")
+/** The database sections a checkbox stands for; query, form and report need a name, so they are text boxes. */
+const DATABASE_CHECKBOX_KEYS = DATABASE_SECTION_KEYS.filter((key) => !NAME_ONLY_DATABASE_KEYS.has(key))
 
 const DATABASE_SECTION_LABELS: Record<DatabaseSectionKey, string> = {
   tables: "Tables",
@@ -100,7 +105,11 @@ const DATABASE_SECTION_LABELS: Record<DatabaseSectionKey, string> = {
   changes: "Changes from the starting database",
   queries: "Saved queries",
   query: "One saved query",
-  objects: "Forms and reports",
+  objects: "Forms and reports (list and designs)",
+  forms: "Form designs (every form)",
+  form: "One form",
+  reports: "Report designs (every report)",
+  report: "One report",
   warnings: "Warnings",
 }
 
@@ -136,6 +145,8 @@ export function newDraftSource(
     databaseSections: [...DEFAULT_DATABASE_SECTIONS],
     recordTables: "",
     queryNames: "",
+    formNames: "",
+    reportNames: "",
     slides: "",
     heading: "",
     want: "screenshots",
@@ -174,17 +185,23 @@ export function toDraftSources(evidence: QuestionEvidence[]): DraftEvidenceSourc
         const sections: DatabaseSectionKey[] = []
         const tables: string[] = []
         const queries: string[] = []
+        const forms: string[] = []
+        const reports: string[] = []
         for (const selector of stored.sections) {
           const parsed = parseDatabaseSection(selector)
           if (!parsed) continue
           if (parsed.name === null) {
             if (!sections.includes(parsed.key)) sections.push(parsed.key)
           } else if (parsed.key === "records") tables.push(parsed.name)
+          else if (parsed.key === "form") forms.push(parsed.name)
+          else if (parsed.key === "report") reports.push(parsed.name)
           else queries.push(parsed.name)
         }
         draft.databaseSections = sections
         draft.recordTables = tables.join(", ")
         draft.queryNames = queries.join(", ")
+        draft.formNames = forms.join(", ")
+        draft.reportNames = reports.join(", ")
       }
       draft.required = stored.required === true
     } else if (stored.source === "slide_images") {
@@ -243,16 +260,22 @@ export function fromDraftSources(drafts: DraftEvidenceSource[], questionLabel: s
       case "database": {
         const tables = nameList(draft.recordTables)
         const queries = nameList(draft.queryNames)
+        const forms = nameList(draft.formNames)
+        const reports = nameList(draft.reportNames)
         const fixed: DatabaseSectionKey[] = DATABASE_CHECKBOX_KEYS.filter((key) => draft.databaseSections.includes(key))
         const isDefault =
           tables.length === 0 &&
           queries.length === 0 &&
+          forms.length === 0 &&
+          reports.length === 0 &&
           fixed.length === DEFAULT_DATABASE_SECTIONS.length &&
           DEFAULT_DATABASE_SECTIONS.every((key) => fixed.includes(key))
         const sections = [
           ...fixed,
           ...tables.map((name) => `records:${name}`),
           ...queries.map((name) => `query:${name}`),
+          ...forms.map((name) => `form:${name}`),
+          ...reports.map((name) => `report:${name}`),
         ]
         return {
           source: "database",
@@ -512,6 +535,36 @@ export function QuestionEvidenceEditor({
                         disabled={disabled}
                       />
                     </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground" htmlFor={`${id}-forms`}>
+                        Forms by name (comma-separated)
+                      </Label>
+                      <Input
+                        id={`${id}-forms`}
+                        className="h-8"
+                        placeholder="e.g. APPOINTMENT FORM"
+                        value={source.formNames}
+                        onChange={(event) => update(source.id, { formNames: event.target.value })}
+                        disabled={disabled}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-muted-foreground" htmlFor={`${id}-reports`}>
+                        Reports by name (comma-separated)
+                      </Label>
+                      <Input
+                        id={`${id}-reports`}
+                        className="h-8"
+                        placeholder="e.g. UNPAID TREATMENTS REPORT"
+                        value={source.reportNames}
+                        onChange={(event) => update(source.id, { reportNames: event.target.value })}
+                        disabled={disabled}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground sm:col-span-2">
+                      A question about a form&apos;s or report&apos;s design should name it here (at most 3): with only
+                      &quot;Forms and reports&quot; ticked, the designs may be cut short to fit the marker&apos;s limit.
+                    </p>
                   </div>
                 </div>
               ) : null}

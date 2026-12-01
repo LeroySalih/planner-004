@@ -1,0 +1,31 @@
+ReportHeader	ReportHeader	0
+Auto_Logo0	Image	1
+Auto_Header0	Label	2
+Label38	Label	3
+Image39	Image	4
+PageHeaderSection	PageHeader	5
+Label0	Label	6
+Label1	Label	7
+Label2	Label	8
+Label3	Label	9
+Label4	Label	10
+Label5	Label	11
+Label6	Label	12
+Detail	Detail	13
+FIRST NAME	TextBox	14
+SURNAME	TextBox	15
+MOBILE	TextBox	16
+PET NAME	TextBox	17
+APPOINTMENT DATE	TextBox	18
+REASON	ComboBox	19
+COST	TextBox	20
+PageFooterSection	PageFooter	21
+Label40	Label	22
+ReportFooter	ReportFooter	23
+EmptyCell21	0x1B7F	24
+EmptyCell22	0x1B7F	25
+EmptyCell23	0x1B7F	26
+EmptyCell24	0x1B7F	27
+EmptyCell25	0x1B7F	28
+EmptyCell26	0x1B7F	29
+EmptyCell37	0x1B7F	30

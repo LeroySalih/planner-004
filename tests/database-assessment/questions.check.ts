@@ -138,13 +138,25 @@ async function main() {
       === JSON.stringify(v.errors),
   )
 
-  const SECTION_LIST = 'tables, fields, relationships, lookups, table-sort, records, changes, queries, objects, warnings, records:TABLE or query:NAME'
-  v = validate([{ source: 'database', slot: 'database', sections: ['forms'] }])
+  const SECTION_LIST = 'tables, fields, relationships, lookups, table-sort, records, changes, queries, objects, forms, reports, warnings, records:TABLE, query:NAME, form:NAME or report:NAME'
+  v = validate([{ source: 'database', slot: 'database', sections: ['macros'] }])
   check(
     'an unknown selector is refused',
-    v.errors.join(' ') === `Question "Q1", evidence source 1 asks for the section "forms", which is not one; use ${SECTION_LIST}.`,
+    v.errors.join(' ') === `Question "Q1", evidence source 1 asks for the section "macros", which is not one; use ${SECTION_LIST}.`,
     v.errors.join(' '),
   )
+  v = validate([{ source: 'database', slot: 'database', sections: ['form'] }])
+  check('a bare form (no name) is refused', /asks for the section "form", which is not one/.test(v.errors.join(' ')), v.errors.join(' '))
+  v = validate([{ source: 'database', slot: 'database', sections: ['Forms', 'form: appointment form', 'report:UNPAID TREATMENTS REPORT', 'objects'] }])
+  check('forms, form:NAME, report:NAME and objects are accepted, canonical',
+    v.errors.length === 0 && JSON.stringify(v.evidence[0]) === JSON.stringify([{ source: 'database', slot: 'database', sections: ['forms', 'form:appointment form', 'report:UNPAID TREATMENTS REPORT', 'objects'] }]),
+    JSON.stringify(v))
+  v = validate([{ source: 'database', slot: 'database', sections: ['form:A', 'form:B', 'report:C', 'report:D'] }])
+  check('more than 3 named forms and reports is refused', /names 4 forms and reports; at most 3/.test(v.errors.join(' ')), v.errors.join(' '))
+  v = validate([{ source: 'database', slot: 'database', sections: ['form:A', 'form:B', 'report:C'] }])
+  check('3 named forms and reports are accepted', v.errors.length === 0, v.errors.join(' '))
+  v = validate([{ source: 'database', slot: 'database', sections: ['form:APPOINTMENT FORM', 'form:appointment form'] }])
+  check('the same form twice (any case) is refused', /asks for the section "form:appointment form" twice/.test(v.errors.join(' ')), v.errors.join(' '))
   v = validate([{ source: 'database', slot: 'database', sections: ['records:'] }])
   check('an empty records: is refused', /asks for the section "records:", which is not one/.test(v.errors.join(' ')), v.errors.join(' '))
   v = validate([{ source: 'database', slot: 'database', sections: ['query'] }])
@@ -231,8 +243,8 @@ async function main() {
     )
     check('setAssessmentQuestions refuses a PowerPoint source on a database assessment', ok, detail)
     ;[ok, detail] = await refused(
-      () => setAssessmentQuestions(activityId, [q('1a', A, [{ source: 'database', slot: 'database', sections: ['forms'] }])]),
-      /asks for the section "forms", which is not one/,
+      () => setAssessmentQuestions(activityId, [q('1a', A, [{ source: 'database', slot: 'database', sections: ['macros'] }])]),
+      /asks for the section "macros", which is not one/,
     )
     check('setAssessmentQuestions refuses an unknown selector', ok, detail)
     stored = await readAssessmentQuestions(activityId)

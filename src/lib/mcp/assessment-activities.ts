@@ -26,7 +26,7 @@ import {
 import { fetchPupilActivityFeedbackMap, selectLatestFeedbackEntry } from '@/lib/feedback/pupil-activity-feedback'
 import { RECORDS_SHOWN_MAX, describeDatabase, describeDatabaseSections, filterDatabaseSections } from '@/lib/accdb/describe'
 import { describeLookup, isRequired, type DatabaseChanges, type DatabaseRow } from '@/lib/accdb/diff'
-import { DATABASE_SECTION_KEYS, isDatabaseSectionSelector } from '@/lib/accdb/section-selectors'
+import { DATABASE_SECTION_KEYS, isDatabaseSectionSelector, NAME_ONLY_DATABASE_KEYS } from '@/lib/accdb/section-selectors'
 import { describePresentationSections, filterPresentationSections } from '@/lib/pptx/describe'
 import { PRESENTATION_SECTION_KEYS, isPresentationSectionSelector } from '@/lib/pptx/section-selectors'
 import type { QuestionEvidence } from '@/lib/powerpoint-assessment/evidence-spec'
@@ -1343,7 +1343,7 @@ export async function getPracticalAssessmentEvidence(input: {
     if (unknown.length > 0) {
       throw new Error(
         `Unknown database section${unknown.length === 1 ? '' : 's'}: ${unknown.map((u) => `"${u}"`).join(', ')}. `
-        + `Use ${DATABASE_SECTION_KEYS.filter((key) => key !== 'query').join(', ')}, records:TABLE or query:NAME (e.g. query:UNPAID TREATMENTS).`,
+        + `Use ${DATABASE_SECTION_KEYS.filter((key) => !NAME_ONLY_DATABASE_KEYS.has(key)).join(', ')}, records:TABLE, query:NAME, form:NAME or report:NAME (e.g. query:UNPAID TREATMENTS).`,
       )
     }
   } else {

@@ -2,6 +2,7 @@
 // database) in plain English, for an AI marker or a teacher. Facts only: it
 // never says whether a mark is earned. Pure, so it can run anywhere.
 
+import { describeFormOrReport, designSummary } from "./design/describe-design"
 import { describeLookup, isRequired, type DatabaseChanges, type DatabaseRow, type DatabaseSort } from "./diff"
 import {
   databaseNameKey,
@@ -15,6 +16,13 @@ import type { DatabaseField, DatabaseFormOrReport, DatabaseQuery, DatabaseSnapsh
 /** At most this many records are written per table (and per list of changed records). */
 export const RECORDS_SHOWN_MAX = 200
 
+/**
+ * Form and report designs given to one question stop after this many
+ * characters in all, named ones first (see capDesigns); the rest are a line
+ * each that tells the marker the design is not given.
+ */
+export const DESIGNS_SHOWN_MAX_CHARS = 30_000
+
 export type DatabaseReport = {
   snapshot: DatabaseSnapshot
   // Null when there is no starting database, or it could not be read.
@@ -23,15 +31,18 @@ export type DatabaseReport = {
 }
 
 // One section of the description. `selector` is the section's own selector
-// ("tables", "records:OWNERS", "query:UNPAID TREATMENTS"); `text` starts with
-// the title line. `absent` is set only on the block filterDatabaseSections
-// writes for a named table or query the database does not have.
+// ("tables", "records:OWNERS", "query:UNPAID TREATMENTS", "form:APPOINTMENT
+// FORM"); `text` starts with the title line. `absent` is set only on the
+// block filterDatabaseSections writes for a named table, query, form or
+// report the database does not have.
 export type DatabaseSection = {
   selector: string
   title: string
   text: string
-  absent?: { kind: "table" | "query"; name: string }
+  absent?: { kind: "table" | "query" | "form" | "report"; name: string }
 }
+
+type NamedKey = "records" | "query" | "form" | "report"
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -107,11 +118,9 @@ function queryLines(q: DatabaseQuery): string[] {
   return lines
 }
 
-function objectList(items: DatabaseFormOrReport[]) {
+function objectList(kind: "form" | "report", items: DatabaseFormOrReport[]) {
   if (items.length === 0) return "none"
-  return byName(items)
-    .map((o) => `${o.name} (${o.baseTables ? `based on ${o.baseTables.join(", ")}` : "its record source is not recorded where DINO can read it"})`)
-    .join("; ")
+  return byName(items).map((o) => designSummary(kind, o)).join("; ")
 }
 
 function recordsList(out: string[], indent: string, rows: DatabaseRow[]) {
@@ -187,8 +196,9 @@ function changeLines(report: DatabaseReport): string[] {
 /**
  * The description section by section. Selectors, in order: "tables",
  * "fields", "relationships", "lookups", "table-sort", "records:<TABLE>" per
- * table, "changes", "queries", "query:<NAME>" per query, "objects", and
- * "warnings" (only when there are any).
+ * table, "changes", "queries", "query:<NAME>" per query, "objects",
+ * "form:<NAME>" per form, "report:<NAME>" per report, and "warnings" (only
+ * when there are any).
  */
 export function describeDatabaseSections(report: DatabaseReport): DatabaseSection[] {
   const sections: { selector: string; title: string; lines: string[] }[] = []
@@ -255,9 +265,18 @@ export function describeDatabaseSections(report: DatabaseReport): DatabaseSectio
   }
 
   start("objects", "FORMS AND REPORTS")
-  out.push(`  Forms: ${objectList(s.forms)}`)
-  out.push(`  Reports: ${objectList(s.reports)}`)
-  out.push("  The database file does not record form or report design (fonts, sizes, borders, positions, colours); judge those from screenshots.")
+  out.push(`  Forms: ${objectList("form", s.forms)}`)
+  out.push(`  Reports: ${objectList("report", s.reports)}`)
+  if (s.forms.length + s.reports.length > 0) {
+    out.push("  Each one's design, read from the file, is under its own FORM or REPORT heading.")
+  }
+  for (const [kind, items] of [["form", s.forms], ["report", s.reports]] as const) {
+    for (const object of byName(items)) {
+      const { title, lines } = describeFormOrReport(kind, object)
+      start(`${kind}:${object.name}`, title)
+      out.push(...lines)
+    }
+  }
 
   if (s.warnings.length) {
     start("warnings", "WARNINGS")
@@ -271,36 +290,75 @@ export function describeDatabase(report: DatabaseReport): string {
   return describeDatabaseSections(report).map((section) => section.text).join("\n\n")
 }
 
-function sectionName(section: DatabaseSection, key: "records" | "query"): string | null {
+function sectionName(section: DatabaseSection, key: NamedKey): string | null {
   return section.selector.startsWith(`${key}:`) ? section.selector.slice(key.length + 1) : null
 }
 
+function isDesign(section: DatabaseSection) {
+  return sectionName(section, "form") !== null || sectionName(section, "report") !== null
+}
+
 function selects(selector: DatabaseSectionSelector, section: DatabaseSection): boolean {
-  if (selector.key === "records" || selector.key === "query") {
+  if (selector.key === "records" || selector.key === "query" || selector.key === "form" || selector.key === "report") {
     const name = sectionName(section, selector.key)
     if (name === null) return false
     return selector.name === null || databaseNameKey(name) === databaseNameKey(selector.name)
   }
   if (selector.key === "queries") return section.selector === "queries" || sectionName(section, "query") !== null
+  if (selector.key === "forms") return sectionName(section, "form") !== null
+  if (selector.key === "reports") return sectionName(section, "report") !== null
+  if (selector.key === "objects") return section.selector === "objects" || isDesign(section)
   return section.selector === selector.key
+}
+
+const ABSENT: Record<NamedKey, { kind: "table" | "query" | "form" | "report"; what: string; plural: string }> = {
+  records: { kind: "table", what: "table", plural: "tables" },
+  query: { kind: "query", what: "saved query", plural: "saved queries" },
+  form: { kind: "form", what: "form", plural: "forms" },
+  report: { kind: "report", what: "report", plural: "reports" },
 }
 
 function absentBlock(sections: DatabaseSection[], selector: DatabaseSectionSelector): DatabaseSection {
   const name = selector.name ?? ""
-  const kind = selector.key === "query" ? "query" : "table"
-  const existing = sections.map((s) => sectionName(s, kind === "query" ? "query" : "records")).filter((n): n is string => n !== null)
-  const title = kind === "query" ? `QUERY ${quote(name)}: not in this database` : `RECORDS IN ${name}: no such table`
-  const text = kind === "query"
-    ? `There is no saved query called ${name} in this database. ${existing.length ? `Its saved queries are: ${existing.join(", ")}.` : "It has no saved queries."}`
-    : `There is no table called ${name} in this database. ${existing.length ? `Its tables are: ${existing.join(", ")}.` : "It has no tables."}`
+  const key = selector.key as NamedKey
+  const { kind, what, plural: many } = ABSENT[key]
+  const existing = sections.map((s) => sectionName(s, key)).filter((n): n is string => n !== null)
+  const title = kind === "table" ? `RECORDS IN ${name}: no such table` : `${kind.toUpperCase()} ${quote(name)}: not in this database`
+  const text = `There is no ${what} called ${name} in this database. ${existing.length ? `Its ${many} are: ${existing.join(", ")}.` : `It has no ${many}.`}`
   return { selector: formatDatabaseSection(selector), title, text: `${title}\n  ${text}`, absent: { kind, name } }
 }
 
 /**
+ * Form and report designs stop after DESIGNS_SHOWN_MAX_CHARS in all, so a
+ * question's database text stays well within the marker's limit
+ * (MARK_MAX_TEXT_CHARS, 60 000). Designs a question names (form:NAME,
+ * report:NAME) are given first, in description order, then those a broad
+ * selector ("objects", "forms", "reports", the defaults) picked. Each one
+ * past the budget becomes its title and a line telling the marker it is not
+ * given, so it is never marked as missing.
+ */
+function capDesigns(found: DatabaseSection[], named: (section: DatabaseSection) => boolean): DatabaseSection[] {
+  const kept = new Set<DatabaseSection>()
+  let used = 0
+  for (const section of [...found.filter(named), ...found.filter((s) => !named(s))]) {
+    if (!isDesign(section)) continue
+    if (used + section.text.length > DESIGNS_SHOWN_MAX_CHARS) continue
+    used += section.text.length
+    kept.add(section)
+  }
+  return found.map((section) => {
+    if (!isDesign(section) || kept.has(section)) return section
+    const what = sectionName(section, "form") !== null ? "form" : "report"
+    const text = `${section.title}\n  This ${what} exists, but its design is not given for this part (DINO's length limit for form and report designs). Do not mark it as missing or wrong because of that: judge it only from other evidence given for this part, such as screenshots.`
+    return { ...section, text }
+  })
+}
+
+/**
  * The sections the selectors name, in description order (never repeated),
- * then a block of its own for each named table or query the database does
- * not have (marked `absent`). No selectors means DEFAULT_DATABASE_SECTIONS.
- * Selectors that do not parse select nothing.
+ * then a block of its own for each named table, query, form or report the
+ * database does not have (marked `absent`). No selectors means
+ * DEFAULT_DATABASE_SECTIONS. Selectors that do not parse select nothing.
  */
 export function filterDatabaseSections(
   sections: DatabaseSection[],
@@ -309,7 +367,10 @@ export function filterDatabaseSections(
   const chosen = (selectors && selectors.length > 0 ? selectors : DEFAULT_DATABASE_SECTIONS)
     .map((text) => parseDatabaseSection(text))
     .filter((selector): selector is DatabaseSectionSelector => selector !== null)
-  const found = sections.filter((section) => chosen.some((selector) => selects(selector, section)))
+  const found = capDesigns(
+    sections.filter((section) => chosen.some((selector) => selects(selector, section))),
+    (section) => chosen.some((selector) => selector.name !== null && selects(selector, section)),
+  )
   const missing = new Map<string, DatabaseSection>()
   for (const selector of chosen) {
     if (selector.name === null || sections.some((section) => selects(selector, section))) continue
@@ -320,9 +381,9 @@ export function filterDatabaseSections(
 }
 
 /**
- * One selector's sections. A named table or query the database does not
- * have gives the single `absent` block; a selector that does not parse gives
- * nothing.
+ * One selector's sections. A named table, query, form or report the database
+ * does not have gives the single `absent` block; a selector that does not
+ * parse gives nothing.
  */
 export function findDatabaseSection(sections: DatabaseSection[], selector: string): DatabaseSection[] {
   if (!parseDatabaseSection(selector)) return []

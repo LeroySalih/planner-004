@@ -721,7 +721,10 @@ types (spreadsheets …) are new registry entries and slot-kind readers.
   `tests/powerpoint-assessment/hold-for-teacher.check.ts`.
 - **Privacy**: no pupil file name reaches a model, a job row or
   `ai_marking_logs` (slot label + file id + extension instead; the upload
-  link's audit row logs only the extension). Pupils never get the mark scheme
+  link's audit row logs only the extension). What a pupil typed into their own work
+  does reach the model and job rows as text, as screenshots already show it:
+  slide text, database records, and a database's form and report captions,
+  control sources and picture names (a page footer label with their name). Pupils never get the mark scheme
   PDF (`showMarkSchemeToPupils` only governs the feedback PDF's per-question
   text). A locked lesson blocks a pupil's uploads, hand-in and downloads,
   never staff's.
@@ -796,8 +799,8 @@ below differ.
   `DatabaseSnapshot` (`types.ts`): tables, fields, lookups, saved sort/filter,
   records (≤ 1000 per table, dates DD-MM-YYYY), relationships (referential
   integrity from DAO `grbit & 2` = not enforced), saved query designs, forms
-  and reports with their base table where recorded. Form/report **design is
-  not decoded**. `diff.ts` (`diffDatabases`, records matched by each table's
+  and reports with their base table where recorded and their **design**
+  (below). `diff.ts` (`diffDatabases`, records matched by each table's
   first field). `describe.ts` (`describeDatabaseSections`, `filterDatabaseSections`;
   ≤ 200 records shown per table; query criteria dates keep Access's
   `#m/d/yyyy#` with the date in words). Upload runs the light
@@ -807,18 +810,77 @@ below differ.
   submission at read; a plain `Error` (tool missing, timeout) retries.
   Stored as `practical_submission_evidence.kind = 'database'`, cache key
   file sha256 + starting database hash + `DATABASE_READER_VERSION`.
+- **Form and report design** (`src/lib/accdb/design/`, no model, no
+  Windows): `read.ts` prints `MSysAccessStorage` with `mdb-json` (64 MB cap;
+  a failure is a warning) and `readDesigns` decodes each object's `Blob` and
+  `TypeInfo` (found through `Forms` / `Reports` and their `DirData`) into
+  `DatabaseFormOrReport.design` (`FormOrReportDesign`, `types.ts`): kept
+  properties only (record source, default view, sort/filter, caption,
+  control source, picture name, position and size, font, alignment, colours,
+  back/border style, visibility, format, row source, embedded macro present),
+  sections in order with their controls (attached labels keep their text box
+  as `parent`), the object's own default control blocks (`controlDefaults`),
+  a report's sort levels and its page (orientation and paper from
+  `PrtDevMode`, margins from `PrtMip`). A ported subset of **jetdb 0.4.0**
+  (dominion525/jetdb, MIT OR Apache-2.0, used under MIT; the licence text is
+  in `design/names.ts`): `blob.ts` (tree, values, TypeInfo), `storage.ts`
+  (tree, DirData), `names.ts` (jetdb's property and control-type names as
+  data). One change from jetdb: a node whose 4 bytes after its type are
+  253..255 has no entries; with it every test Blob reads to its end as a tree
+  (jetdb falls back to a name scan on the Palm Grove UNPAID TREATMENTS
+  REPORT). **Sort levels** are the top-level Blob nodes of type `0x9F`
+  (`BreakLevel`): `ControlSource` (0x1B) and descending = property 0x00AE
+  stored without a value (SortOrder), shown by the Palm Grove model answer
+  (COST descending, no group sections); any other stored setting of a level
+  (group on, interval, keep together …) is listed as "not read"; group
+  sections carry `BreakLevel`. A Blob that does not read as a tree is
+  `partly-read` (name scan: settings before each name and sort levels
+  missing); an Access 2000 Blob, an empty or oversized one is `not-read`;
+  nothing throws. `design/describe-design.ts` writes one line per control;
+  a value not stored is marked `*` (Access's default, only where Access's
+  Database Documenter on the Gulf Star model answer showed it:
+  `ACCESS_DEFAULTS`), `~` (the object's own default control block, which the
+  Documenter confirms controls take) or "not set (Access default)". The
+  Documenter shows TextAlign and BorderWidth one step off (stored 2 shown as
+  "Left" / "1 pt"); DINO follows Access's documented values (2 = Center,
+  2 pt), as the model answers require. Theme colour and font indexes are not
+  decoded: the stored resolved `FontName`/`ForeColor`/`BackColor` are given,
+  and a value not stored and not known is "not set". An embedded macro is
+  reported as present, its event and actions not read. Captions, control
+  sources and picture names typed into a pupil's forms and reports (a page
+  footer with their name) reach the model and job rows as text, as
+  screenshots already show them. Sort order is read from one confirmed
+  sample (descending = 0x00AE with no value; ascending = no such flag;
+  0x00AE in another form = "not read"); a group section with no `BreakLevel`
+  is level 0, and grouping is worded as unconfirmed. All designs given to a
+  question share one 30 000-character budget, named ones first; one past it
+  tells the marker it is not given, not missing. A source may name at most
+  `MAX_NAMED_DESIGNS_PER_SOURCE` (3) forms/reports. Tests:
+  `tests/database-assessment/design.check.ts` (against jetdb's own output in
+  `tests/fixtures/database/jetdb-0.4.0/`).
 - **`database` evidence source** (`{source, slot, sections?, required?}`,
   `section-selectors.ts`): `tables`, `fields`, `relationships`, `lookups`,
   `table-sort`, `records`, `records:TABLE`, `changes`, `queries`,
-  `query:NAME`, `objects`, `warnings`; default all but records and single
-  queries (`DEFAULT_DATABASE_SECTIONS`); names compared by `databaseNameKey`
-  (case-insensitive). A `required` source naming a table/query the database
-  lacks is blank ("There is no saved query called X in your database.").
+  `query:NAME`, `objects` (the list and every form's and report's design),
+  `forms`, `form:NAME`, `reports`, `report:NAME`, `warnings`; default all
+  but records, forms, reports and the single query/form/report keys
+  (`DEFAULT_DATABASE_SECTIONS`, so `objects` brings every design); names
+  compared by `databaseNameKey` (case-insensitive). Each design is capped at
+  `DESIGN_TEXT_MAX_CHARS` (10 000); all designs given to a question stop
+  after `DESIGNS_SHOWN_MAX_CHARS` (30 000) in all, named `form:`/`report:`
+  first, the rest a line each telling the marker the design is not given
+  (never "missing"); at most 3 named per source (refused on save). A `required` source naming a
+  table/query/form/report the database lacks is blank ("There is no saved
+  query called X in your database.", "There is no form called X …").
 - **Mark**: `DATABASE_MARK_SYSTEM` (`src/lib/database-assessment/marking-text.ts`,
   via `MARK_TEXT`): PowerPoint's rules, plus the report is exact and wins over
   a screenshot about what is in the database, it gives query designs never
-  results, criteria dates are month-first, design is judged from screenshots
-  only. Route `('database-assessment', NULL)`, seeded from PowerPoint's. The
+  results, criteria dates are month-first; form and report design (sections,
+  controls, captions, sources, positions and sizes, fonts, alignment,
+  colours, borders, a report's sorting levels and page) is judged from the
+  report, `*`/`~` values apply, "not set"/"not read" values are never
+  inferred and are judged from a screenshot, as is what an object looks like
+  open and anything the mark scheme asks to be shown in a screenshot. Route `('database-assessment', NULL)`, seeded from PowerPoint's. The
   marker gets `slot_key.accdb`, never the pupil's file name. The "Name /
   Class" lines before the first heading are unplaced, teacher-only. No `hold_for_teacher` (`MARK_TEXT.holdForUnknown` false): the database
   report has no UNKNOWN value, and offered the field a model filled it with
@@ -837,9 +899,9 @@ below differ.
   "database-assessment"`, `starting_database_file`, read in the dry run;
   `--copy` is PowerPoint-only). Spec: `palm-grove-vets.json` (68 one-mark
   questions).
-- Tests: `tests/database-assessment/*.check.ts` (config, reader, describe,
-  questions, evidence-doc, files, reading, marking, results, pupil-view,
-  editor, mcp).
+- Tests: `tests/database-assessment/*.check.ts` (config, reader, design,
+  describe, questions, evidence-doc, files, reading, marking, results,
+  pupil-view, editor, mcp).
 
 ### Pupil feedback and per-question flags (all question-marked types)
 

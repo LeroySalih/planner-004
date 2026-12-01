@@ -79,6 +79,71 @@ export type DatabaseFormOrReport = {
   // The tables of the object's hidden record source query (~sq_f… / ~sq_r…),
   // or null when there is none to read.
   baseTables: string[] | null
+  // The design read from the object's Blob in MSysAccessStorage
+  // (src/lib/accdb/design/), or null when it could not be found.
+  design?: FormOrReportDesign | null
+}
+
+// A property as Access stores it: text, a number, a Yes/No, or a Yes/No
+// stored without a value (set to the value that is not its default).
+export type DesignValue = string | number | boolean | { notDefault: true }
+
+// Properties by their SaveAsText name (jetdb's names), only those DINO
+// reports; Access stores a property only when it is not Access's default.
+// "EmbeddedMacro": true is DINO's own: the object or control stores an
+// embedded macro on one of its events (which event is not decoded).
+export type DesignProperties = Record<string, DesignValue>
+
+export type DesignControl = {
+  name: string
+  // jetdb's name of the type ("Label", "TextBox", "EmptyCell" …) or "0x1B7F".
+  type: string
+  // TypeInfo's type code when it names the control, else the Blob's type.
+  typeCode: number
+  // The type of the Blob (Access's acControlType: 100 a label, 109 a text
+  // box …); 0 when the Blob did not read as a tree.
+  blobType: number
+  // The control this one is in (a text box's attached label, a tab page's
+  // controls); null for a control placed directly in its section.
+  parent: string | null
+  properties: DesignProperties
+}
+
+export type DesignSection = DesignControl & { controls: DesignControl[] }
+
+// A report's sort or group level ("BreakLevel" in SaveAsText), in order.
+export type DesignSortLevel = {
+  controlSource: string | null
+  // true: the descending flag (0x00AE, no value) is stored; false: no such
+  // flag, so ascending; null: 0x00AE stored in another form, order not read.
+  descending: boolean | null
+  // IDs of the level's other stored settings (group on, keep together …),
+  // which DINO does not decode, as "0x0000".
+  unread: string[]
+}
+
+export type FormOrReportDesign = {
+  // "partly-read": the Blob did not read as a tree, so each control's
+  // properties before its name (position, size, fonts …) and the sort levels
+  // are missing; "not-read": nothing could be read (see warnings).
+  status: "read" | "partly-read" | "not-read"
+  properties: DesignProperties
+  // In Blob order: each section with its controls in Blob order.
+  sections: DesignSection[]
+  // The object's own default settings per control type (Blob type in hex,
+  // "0x64" a label): what a control of that type takes when it does not store
+  // a property itself.
+  controlDefaults: Record<string, DesignProperties>
+  // Reports only; null for a form, or when the levels could not be read.
+  sortLevels: DesignSortLevel[] | null
+  // From the printer settings (PrtDevMode, PrtMip) when stored.
+  page: {
+    orientation: "portrait" | "landscape" | null
+    paperSize: string | null
+    // In twips.
+    margins: { left: number; top: number; right: number; bottom: number } | null
+  } | null
+  warnings: string[]
 }
 
 export type DatabaseSnapshot = {
