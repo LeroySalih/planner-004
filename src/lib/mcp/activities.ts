@@ -351,6 +351,9 @@ export async function createActivity(
     if (paths.length > 0) {
       throw new ActivityBodyDataError('INVALID_BODY_DATA', `body_data.${paths[0]}`, `body_data.${paths[0]} is set by uploading the file with create_assessment_activity_file_upload_link, not by hand`)
     }
+    if ('ruleMarking' in (bodyData as Record<string, unknown>)) {
+      throw new ActivityBodyDataError('INVALID_BODY_DATA', 'body_data.ruleMarking', 'body_data.ruleMarking is set with set_assessment_activity_questions\' rule_marking once every question has rules, not by hand')
+    }
   }
 
   let result: ActivitySummary | null = null
@@ -715,6 +718,8 @@ function patchBody(existing: unknown, patch: Record<string, unknown>): Record<st
 
 /** Set by the paper file upload (src/lib/assessment-paper/files.ts) and the fold, never by a body save. */
 const PAPER_FILE_BODY_KEYS = ['questionPaperPath', 'markSchemePath', 'foldedFromAssessmentIds'] as const
+/** Set by its own path too: a database assessment's rule marking mode (setRuleMarkingMode). */
+const OWN_PATH_BODY_KEYS = [...PAPER_FILE_BODY_KEYS, 'ruleMarking'] as const
 
 export type ActivityUpdate = {
   title?: string | null
@@ -767,14 +772,15 @@ export async function updateActivity(activityId: string, fields: ActivityUpdate)
       const bodyChanged = 'bodyData' in fields || Boolean(fields.bodyPatch) || markingChanged
       let body = 'bodyData' in fields ? fields.bodyData ?? null : fields.bodyPatch ? patchBody(current.body_data, fields.bodyPatch) : current.body_data
       if (markingChanged) body = patchBody(body, markingFields)
-      // An assessment paper's file paths are owned by the upload: whatever
+      // An assessment paper's file paths are owned by the upload, and a
+      // database assessment's rule marking mode by setRuleMarkingMode: whatever
       // body is sent, they stay as stored. `current` is the row locked above
       // (select … for update), so a paper uploaded while this runs waits for
       // the commit and then writes its path over the saved body.
       if (bodyChanged && isQuestionMarkedActivityType(type) && body && typeof body === 'object' && !Array.isArray(body)) {
         const stored = (current.body_data ?? {}) as Record<string, unknown>
         const next = { ...(body as Record<string, unknown>) }
-        for (const key of PAPER_FILE_BODY_KEYS) {
+        for (const key of OWN_PATH_BODY_KEYS) {
           if (stored[key] !== undefined) next[key] = stored[key]
           else delete next[key]
         }

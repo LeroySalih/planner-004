@@ -54,6 +54,7 @@ MIGRATIONS=(
   "151-question-mark-reuse.sql|select exists (select 1 from information_schema.tables where table_name = 'submission_question_mark_requests')"
   "152-model-batches.sql|select exists (select 1 from information_schema.columns where table_name = 'ai_model_routes' and column_name = 'use_batch')"
   "153-password-reset-tokens.sql|select exists (select 1 from information_schema.tables where table_name = 'password_reset_tokens')"
+  "154-database-rule-marking.sql|select exists (select 1 from information_schema.tables where table_name = 'submission_question_rule_results')"
 )
 
 YES=false

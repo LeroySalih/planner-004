@@ -17,19 +17,19 @@ import type { DatabaseFormOrReport, DesignControl, DesignProperties, DesignValue
 /** At most this many characters per form or report; the rest of its controls are left out. */
 export const DESIGN_TEXT_MAX_CHARS = 10_000
 
-const LABEL = 0x64
-const RECTANGLE = 0x65
-const LINE = 0x66
-const IMAGE = 0x67
-const BUTTON = 0x68
-const OPTION_BUTTON = 0x69
-const CHECK_BOX = 0x6a
-const TEXT_BOX = 0x6d
-const LIST_BOX = 0x6e
-const COMBO_BOX = 0x6f
-const SUBFORM = 0x70
-const TOGGLE = 0x7a
-const EMPTY_CELL = 0x7f
+export const LABEL = 0x64
+export const RECTANGLE = 0x65
+export const LINE = 0x66
+export const IMAGE = 0x67
+export const BUTTON = 0x68
+export const OPTION_BUTTON = 0x69
+export const CHECK_BOX = 0x6a
+export const TEXT_BOX = 0x6d
+export const LIST_BOX = 0x6e
+export const COMBO_BOX = 0x6f
+export const SUBFORM = 0x70
+export const TOGGLE = 0x7a
+export const EMPTY_CELL = 0x7f
 
 const KIND_NAMES: Record<number, string> = {
   [LABEL]: "Label",
@@ -54,7 +54,7 @@ const KIND_NAMES: Record<number, string> = {
   [EMPTY_CELL]: "Empty layout cell",
 }
 
-const SECTION_NAMES: Record<number, [string, string]> = {
+export const SECTION_NAMES: Record<number, [string, string]> = {
   0x98: ["Detail", "Detail"],
   0x99: ["Form Header", "Report Header"],
   0x9a: ["Form Footer", "Report Footer"],
@@ -68,7 +68,7 @@ const SECTION_NAMES: Record<number, [string, string]> = {
 // kind, each confirmed by Access's Database Documenter on the Gulf Star
 // model answer (a control storing nothing, whose form's default block has
 // nothing either, listed with this value). Nothing else is assumed.
-const ACCESS_DEFAULTS: Record<string, DesignProperties> = {
+export const ACCESS_DEFAULTS: Record<string, DesignProperties> = {
   [LABEL]: { Left: 0, FontWeight: 400, FontItalic: false, FontUnderline: false, TextAlign: 0, BackColor: 16777215, OldBorderStyle: 0, BorderWidth: 0, Visible: true },
   [TEXT_BOX]: { Left: 0, FontWeight: 400, FontItalic: false, FontUnderline: false, TextAlign: 0, BackColor: 16777215, BackStyle: 1, OldBorderStyle: 1, BorderWidth: 0, Visible: true },
   [COMBO_BOX]: { FontWeight: 400, FontItalic: false, FontUnderline: false, TextAlign: 0, BackColor: 16777215, BackStyle: 1, OldBorderStyle: 1, BorderWidth: 0, Visible: true },
@@ -82,7 +82,7 @@ const ACCESS_DEFAULTS: Record<string, DesignProperties> = {
 }
 
 const TEXT_KINDS = new Set([LABEL, TEXT_BOX, COMBO_BOX, LIST_BOX, BUTTON, TOGGLE])
-const BOUND_KINDS = new Set([TEXT_BOX, COMBO_BOX, LIST_BOX, CHECK_BOX, OPTION_BUTTON, TOGGLE, 0x6b, 0x6c])
+export const BOUND_KINDS = new Set([TEXT_BOX, COMBO_BOX, LIST_BOX, CHECK_BOX, OPTION_BUTTON, TOGGLE, 0x6b, 0x6c])
 
 const SERIF = new Set([
   "times new roman", "georgia", "cambria", "garamond", "book antiqua", "bookman old style", "century", "century schoolbook",
@@ -95,11 +95,17 @@ const SANS_SERIF = new Set([
   "candara", "corbel", "lucida sans", "lucida sans unicode", "helvetica", "microsoft sans serif", "comic sans ms", "leelawadee ui",
 ])
 
-function fontClass(name: string): string {
+/** "serif" or "sans serif" for a font DINO knows, else null. */
+export function fontFamilyClass(name: string): "serif" | "sans serif" | null {
   const key = name.trim().toLowerCase()
-  if (SERIF.has(key)) return " (serif)"
-  if (SANS_SERIF.has(key)) return " (sans serif)"
-  return ""
+  if (SERIF.has(key)) return "serif"
+  if (SANS_SERIF.has(key)) return "sans serif"
+  return null
+}
+
+function fontClass(name: string): string {
+  const family = fontFamilyClass(name)
+  return family ? ` (${family})` : ""
 }
 
 type Resolved = { value: DesignValue; note: string } | null
@@ -109,7 +115,8 @@ const ACCESS_DEFAULT = "*"
 const OWN_DEFAULT = "~"
 const NOT_SET = "not set (Access default)"
 
-function kindOf(control: DesignControl): number {
+/** The control's kind: its Blob type (0x64 a label …), else the low byte of its type code. */
+export function kindOf(control: DesignControl): number {
   return control.blobType || control.typeCode & 0xff
 }
 
@@ -117,30 +124,42 @@ function cm(twips: number): string {
   return (Math.round((twips / 567) * 10) / 10).toFixed(1)
 }
 
-/** An Access colour (a Long, 0x00BBGGRR) as #RRGGBB, with a rough lightness. */
-export function colourText(value: DesignValue): string {
-  if (typeof value !== "number" || !Number.isInteger(value)) return String(value)
-  if (value < 0 || value > 0xffffff) return `a Windows system or theme colour (${value}), not read`
+// Lightness (HSL, 0..1) below which a colour is "dark" and above which "pale".
+export const DARK_LIGHTNESS = 0.35
+export const PALE_LIGHTNESS = 0.8
+
+export type ColourInfo = { hex: string; lightness: number; name: "white" | "black" | "dark" | "pale" | "medium" }
+
+/** An Access colour (a Long, 0x00BBGGRR) as #RRGGBB with its rough class; null for a system or theme colour. */
+export function colourInfo(value: number): ColourInfo | null {
+  if (!Number.isInteger(value) || value < 0 || value > 0xffffff) return null
   const r = value & 0xff
   const g = (value >> 8) & 0xff
   const b = (value >> 16) & 0xff
   const hex = `#${[r, g, b].map((n) => n.toString(16).toUpperCase().padStart(2, "0")).join("")}`
-  if (value === 0xffffff) return `${hex} white`
-  if (value === 0) return `${hex} black`
   const lightness = (Math.max(r, g, b) + Math.min(r, g, b)) / 2 / 255
-  return `${hex} ${lightness < 0.35 ? "dark" : lightness > 0.8 ? "pale" : "medium"}`
+  const name = value === 0xffffff ? "white" : value === 0 ? "black" : lightness < DARK_LIGHTNESS ? "dark" : lightness > PALE_LIGHTNESS ? "pale" : "medium"
+  return { hex, lightness, name }
 }
 
-function yes(value: DesignValue, defaultValue: boolean): boolean {
+/** An Access colour (a Long, 0x00BBGGRR) as #RRGGBB, with a rough lightness. */
+export function colourText(value: DesignValue): string {
+  if (typeof value !== "number" || !Number.isInteger(value)) return String(value)
+  const info = colourInfo(value)
+  if (!info) return `a Windows system or theme colour (${value}), not read`
+  return `${info.hex} ${info.name}`
+}
+
+export function yes(value: DesignValue, defaultValue: boolean): boolean {
   if (typeof value === "object") return !defaultValue
   if (typeof value === "number") return value !== 0
   return value === true
 }
 
-const TEXT_ALIGN = ["General", "Left", "Center", "Right", "Distribute"]
-const BORDER_STYLES = ["Transparent", "Solid", "Dashes", "Short dashes", "Dots", "Sparse dots", "Dash dot", "Dash dot dot", "Double solid"]
-const FORM_VIEWS = ["Single Form", "Continuous Forms", "Datasheet", "PivotTable", "PivotChart", "Split Form"]
-const REPORT_VIEWS = ["Print Preview", "Report View"]
+export const TEXT_ALIGN = ["General", "Left", "Center", "Right", "Distribute"]
+export const BORDER_STYLES = ["Transparent", "Solid", "Dashes", "Short dashes", "Dots", "Sparse dots", "Dash dot", "Dash dot dot", "Double solid"]
+export const FORM_VIEWS = ["Single Form", "Continuous Forms", "Datasheet", "PivotTable", "PivotChart", "Split Form"]
+export const REPORT_VIEWS = ["Print Preview", "Report View"]
 const SIZE_MODES: Record<number, string> = { 0: "Clip", 1: "Stretch", 3: "Zoom" }
 
 function weightName(n: number): string {
@@ -153,7 +172,7 @@ function enumText(list: string[] | Record<number, string>, value: DesignValue): 
 }
 
 /** A control's own value, else its object's default for its kind, else a confirmed Access default. */
-function resolver(defaults: Record<string, DesignProperties>) {
+export function resolver(defaults: Record<string, DesignProperties>) {
   return (control: DesignControl, name: string, defaultsKey?: string): Resolved => {
     if (name in control.properties) return { value: control.properties[name], note: "" }
     const kind = kindOf(control)

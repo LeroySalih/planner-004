@@ -1,0 +1,1343 @@
+{
+  "1a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Al Noor Events"
+          },
+          "expect": {
+            "fore_colour": "white",
+            "background": "dark",
+            "one_line": true
+          }
+        },
+        "why_not_awarded": "Your form title is missing, is not \"Al Noor Events\" in the Form Header, or is not white text on a dark background on one line.",
+        "how_to_improve": "Put a label with the title Al Noor Events in the Form Header, make its text white, give the header a dark back colour and make the label wide enough for one line."
+      }
+    ]
+  },
+  "1b": {
+    "points": [
+      {
+        "id": "header-height",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "header",
+          "height_cm": 2
+        },
+        "why_not_awarded": "Your Form Header is not 2 cm high.",
+        "how_to_improve": "Select the Form Header bar, open the Property Sheet and set Height to 2 cm."
+      }
+    ]
+  },
+  "1c": {
+    "points": [
+      {
+        "id": "date-time",
+        "marks": 1,
+        "check": {
+          "kind": "any",
+          "checks": [
+            {
+              "kind": "control",
+              "object": "form",
+              "name": "EVENT FORM",
+              "section": "header",
+              "select": {
+                "type": "text_box",
+                "control_source": "=Now()"
+              },
+              "expect": {
+                "format_in": [
+                  "",
+                  "General Date"
+                ]
+              }
+            },
+            {
+              "kind": "all",
+              "checks": [
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "EVENT FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Date()"
+                  }
+                },
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "EVENT FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Time()"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "There is no automatic date and time in your Form Header.",
+        "how_to_improve": "In Design view use Header/Footer > Date and Time and tick both the date and the time."
+      }
+    ]
+  },
+  "1d": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "AL NOOR LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "right",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not at the top right of your Form Header.",
+        "how_to_improve": "Insert the logo in the Form Header and move it to the top right."
+      }
+    ]
+  },
+  "1e": {
+    "points": [
+      {
+        "id": "heading-font",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "EVENT ID",
+              "CLIENT ID",
+              "EVENT TYPE",
+              "EVENT DATE",
+              "VENUE",
+              "GUESTS",
+              "DEPOSIT",
+              "DEPOSIT PAID",
+              "CATERING"
+            ]
+          },
+          "expect": {
+            "font_class": "serif",
+            "font_size": 14
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not all of your field heading labels are a serif font, size 14.",
+        "how_to_improve": "Select every field heading label and set the font to a serif font, size 14."
+      }
+    ]
+  },
+  "1f": {
+    "points": [
+      {
+        "id": "heading-border",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "EVENT ID",
+              "CLIENT ID",
+              "EVENT TYPE",
+              "EVENT DATE",
+              "VENUE",
+              "GUESTS",
+              "DEPOSIT",
+              "DEPOSIT PAID",
+              "CATERING"
+            ]
+          },
+          "expect": {
+            "border_style": "Transparent"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Some of your field heading labels still have a border.",
+        "how_to_improve": "Select every heading label and set Border Style to Transparent."
+      }
+    ]
+  },
+  "1g": {
+    "points": [
+      {
+        "id": "width",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "EVENT TYPE",
+              "VENUE"
+            ]
+          },
+          "expect": {
+            "width_cm": 4
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your EVENT TYPE and VENUE boxes are not both 4 cm wide.",
+        "how_to_improve": "Select the EVENT TYPE and VENUE boxes and set Width to 4 cm in the Property Sheet."
+      }
+    ]
+  },
+  "1h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "EVENT TYPE",
+              "VENUE"
+            ]
+          },
+          "expect": {
+            "align": "Center"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your EVENT TYPE and VENUE boxes are not both centred.",
+        "how_to_improve": "Select the EVENT TYPE and VENUE boxes (not their labels) and set Text Align to Center."
+      }
+    ]
+  },
+  "1i": {
+    "points": [
+      {
+        "id": "detail-colour",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "detail",
+          "back_colour": "pale"
+        },
+        "why_not_awarded": "Your Detail section is not a pale colour (it is white or too dark).",
+        "how_to_improve": "Select the Detail bar and set Back Color to a pale colour that is not white."
+      }
+    ]
+  },
+  "1j": {
+    "points": [
+      {
+        "id": "save-button",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "EVENT FORM",
+          "section": "footer",
+          "select": {
+            "type": "command_button",
+            "caption": "Save Record"
+          },
+          "expect": {
+            "has_action": true
+          }
+        },
+        "why_not_awarded": "There is no Save Record button in your Form Footer.",
+        "how_to_improve": "Use the Button wizard in the Form Footer and choose Record Operations > Save Record."
+      }
+    ]
+  },
+  "1k": {
+    "points": [
+      {
+        "id": "form-view",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Form view must show every heading and value in full: check the screenshot."
+        },
+        "why_not_awarded": "Some text is cut off in your form view.",
+        "how_to_improve": "Make the labels and boxes wide enough to show all the text, then check in form view."
+      }
+    ]
+  },
+  "2(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "EVENTS",
+          "in": "added",
+          "where": {
+            "CLIENT ID": {
+              "exact": "C008"
+            },
+            "EVENT DATE": {
+              "date": "18-02-2027"
+            },
+            "GUESTS": 60,
+            "DEPOSIT": 1500
+          }
+        },
+        "why_not_awarded": "The new event for C008 on 18/02/2027 with 60 guests and a 1500 deposit is not in your EVENTS table, or a value is wrong.",
+        "how_to_improve": "Use the form to add a new event with CLIENT ID C008, EVENT DATE 18/02/2027, GUESTS 60 and DEPOSIT 1500."
+      }
+    ]
+  },
+  "2(2)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "record_exists",
+              "table": "EVENTS",
+              "in": "added",
+              "where": {
+                "CLIENT ID": {
+                  "exact": "C008"
+                },
+                "EVENT DATE": {
+                  "date": "18-02-2027"
+                },
+                "EVENT TYPE": {
+                  "fuzzy": "Corporate"
+                },
+                "VENUE": {
+                  "fuzzy": "Hotel Ballroom"
+                },
+                "DEPOSIT PAID": true,
+                "CATERING": true
+              }
+            },
+            {
+              "kind": "manual",
+              "reason": "The screenshot must show the record in form view, with the values chosen from the lists."
+            }
+          ]
+        },
+        "why_not_awarded": "The new event's EVENT TYPE, VENUE, DEPOSIT PAID or CATERING is wrong, or the screenshot is not in form view.",
+        "how_to_improve": "Choose Corporate and Hotel Ballroom from the lists, tick DEPOSIT PAID and CATERING, and take the screenshot in form view."
+      }
+    ]
+  },
+  "3(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "CLIENTS",
+          "in": "added",
+          "where": {
+            "CLIENT ID": {
+              "exact": "C021"
+            },
+            "FIRST NAME": {
+              "fuzzy": "Noura"
+            },
+            "SURNAME": {
+              "fuzzy": "Al-Mutairi"
+            },
+            "CONTACT NUMBER": {
+              "exact": "0553217788"
+            },
+            "CITY": {
+              "fuzzy": "Al Khobar"
+            }
+          }
+        },
+        "why_not_awarded": "The new client C021 Noura Al-Mutairi is not in your CLIENTS table, or a value is wrong.",
+        "how_to_improve": "Open CLIENTS in datasheet view and type C021, Noura, Al-Mutairi, 0553217788 (with its leading 0) and Al Khobar exactly."
+      }
+    ]
+  },
+  "3(2)": {
+    "points": [
+      {
+        "id": "datasheet",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "record_exists",
+              "table": "CLIENTS",
+              "in": "added",
+              "where": {
+                "CLIENT ID": {
+                  "exact": "C021"
+                },
+                "LOYALTY MEMBER": true
+              }
+            },
+            {
+              "kind": "manual",
+              "reason": "The record must be entered in the table's datasheet view: check the screenshot."
+            }
+          ]
+        },
+        "why_not_awarded": "LOYALTY MEMBER is not ticked for your new client, or your screenshot does not show the record entered in datasheet view.",
+        "how_to_improve": "Enter the record in the CLIENTS table's datasheet view, tick LOYALTY MEMBER and screenshot it there."
+      }
+    ]
+  },
+  "4": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "table_sort",
+          "table": "CLIENTS",
+          "by": [
+            {
+              "field": "SURNAME"
+            }
+          ]
+        },
+        "why_not_awarded": "Your CLIENTS table is not saved sorted A to Z on SURNAME.",
+        "how_to_improve": "Open CLIENTS, click in SURNAME, choose Sort Ascending, then save the table."
+      }
+    ]
+  },
+  "5(1)": {
+    "points": [
+      {
+        "id": "tabular",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "form",
+              "name": "CLIENTS LIST FORM",
+              "record_source": "CLIENTS"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "form",
+              "name": "CLIENTS LIST FORM",
+              "fields": [
+                "CLIENT ID",
+                "FIRST NAME",
+                "SURNAME",
+                "CONTACT NUMBER",
+                "CITY",
+                "LOYALTY MEMBER"
+              ]
+            },
+            {
+              "kind": "layout",
+              "object": "form",
+              "name": "CLIENTS LIST FORM",
+              "layout": "tabular"
+            }
+          ]
+        },
+        "why_not_awarded": "Your CLIENTS LIST FORM is not a tabular form with every CLIENTS field.",
+        "how_to_improve": "Make the form with Form Wizard: choose every field from CLIENTS and the Tabular layout."
+      }
+    ]
+  },
+  "5(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "CLIENTS LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Al Noor Events – Clients"
+          }
+        },
+        "why_not_awarded": "The title Al Noor Events – Clients is not in your Form Header.",
+        "how_to_improve": "Put a label with the title Al Noor Events – Clients in the Form Header."
+      }
+    ]
+  },
+  "5(3)": {
+    "points": [
+      {
+        "id": "borders",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "CLIENTS LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "CLIENT ID",
+              "FIRST NAME",
+              "SURNAME",
+              "CONTACT NUMBER",
+              "CITY",
+              "LOYALTY MEMBER"
+            ]
+          },
+          "expect": {
+            "border_style": "Solid",
+            "border_width_pt": 2
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label has a solid 2 pt border.",
+        "how_to_improve": "Select every heading label and set Border Style to Solid and Border Width to 2 pt."
+      }
+    ]
+  },
+  "6(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "CORPORATE CATERING",
+          "tables": [
+            "EVENTS"
+          ],
+          "fields_shown": [
+            "EVENT ID",
+            "CLIENT ID",
+            "VENUE",
+            "GUESTS"
+          ]
+        },
+        "why_not_awarded": "Your query does not use only EVENTS, or does not show only EVENT ID, CLIENT ID, VENUE and GUESTS in that order.",
+        "how_to_improve": "Use only the EVENTS table and show EVENT ID, CLIENT ID, VENUE and GUESTS, in that order."
+      }
+    ]
+  },
+  "6(2)": {
+    "points": [
+      {
+        "id": "type",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "CORPORATE CATERING",
+          "field": "EVENT TYPE",
+          "accept": [
+            {
+              "op": "=",
+              "value": {
+                "fuzzy": "Corporate"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have the criteria \"Corporate\" for EVENT TYPE.",
+        "how_to_improve": "Type \"Corporate\" in the Criteria row under EVENT TYPE."
+      }
+    ]
+  },
+  "6(3)": {
+    "points": [
+      {
+        "id": "yes-yes",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_criterion",
+              "query": "CORPORATE CATERING",
+              "field": "CATERING",
+              "accept": [
+                {
+                  "op": "=",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "kind": "query_criterion",
+              "query": "CORPORATE CATERING",
+              "field": "DEPOSIT PAID",
+              "accept": [
+                {
+                  "op": "=",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have Yes for both CATERING and DEPOSIT PAID on the same row.",
+        "how_to_improve": "Type Yes in the Criteria row under CATERING and under DEPOSIT PAID, on the same row."
+      }
+    ]
+  },
+  "6(4)": {
+    "points": [
+      {
+        "id": "date",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "CORPORATE CATERING",
+          "field": "EVENT DATE",
+          "accept": [
+            {
+              "op": "<",
+              "value": {
+                "date": "01-07-2027"
+              }
+            },
+            {
+              "op": "<=",
+              "value": {
+                "date": "30-06-2027"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your EVENT DATE criteria do not find events before 1 July 2027.",
+        "how_to_improve": "Type <#01/07/2027# in the Criteria row under EVENT DATE."
+      }
+    ]
+  },
+  "6(5)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "CORPORATE CATERING",
+              "sort": [
+                {
+                  "field": "EVENT DATE",
+                  "descending": false
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "CORPORATE CATERING",
+              "first_row": {
+                "CLIENT ID": "C008",
+                "VENUE": "Hotel Ballroom"
+              },
+              "last_row": {
+                "CLIENT ID": "C014",
+                "VENUE": "Garden"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your CORPORATE CATERING query is not sorted ascending on EVENT DATE, with C008 Hotel Ballroom first and C014 Garden last.",
+        "how_to_improve": "Set the Sort row under EVENT DATE to Ascending."
+      }
+    ]
+  },
+  "6(6)": {
+    "points": [
+      {
+        "id": "hidden",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "CORPORATE CATERING",
+              "hidden_fields_include": [
+                "EVENT DATE"
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "CORPORATE CATERING",
+              "columns": [
+                "EVENT ID",
+                "CLIENT ID",
+                "VENUE",
+                "GUESTS"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "EVENT DATE is shown in your query results.",
+        "how_to_improve": "Untick the Show box under EVENT DATE."
+      }
+    ]
+  },
+  "7(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "LARGE CELEBRATIONS",
+          "tables": [
+            "CLIENTS",
+            "EVENTS"
+          ],
+          "fields_shown": [
+            "FIRST NAME",
+            "SURNAME",
+            "CONTACT NUMBER",
+            "EVENT TYPE",
+            "EVENT DATE",
+            "VENUE",
+            "GUESTS"
+          ]
+        },
+        "why_not_awarded": "Your query does not use the 2 tables, or does not show only the 7 fields in order.",
+        "how_to_improve": "Add CLIENTS and EVENTS and show only the 7 fields the task lists, in that order."
+      }
+    ]
+  },
+  "7(2)": {
+    "points": [
+      {
+        "id": "type",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "LARGE CELEBRATIONS",
+          "field": "EVENT TYPE",
+          "accept": [
+            {
+              "op": "in",
+              "values": [
+                {
+                  "fuzzy": "Wedding"
+                },
+                {
+                  "fuzzy": "Engagement"
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not find both Wedding and Engagement events.",
+        "how_to_improve": "Type \"Wedding\" Or \"Engagement\" under EVENT TYPE."
+      }
+    ]
+  },
+  "7(3)": {
+    "points": [
+      {
+        "id": "guests",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "LARGE CELEBRATIONS",
+          "field": "GUESTS",
+          "accept": [
+            {
+              "op": ">=",
+              "value": 100
+            }
+          ],
+          "rows": "any"
+        },
+        "why_not_awarded": "Your GUESTS criteria are not >=100.",
+        "how_to_improve": "Type >=100 under GUESTS (>100 leaves out events with exactly 100 guests)."
+      }
+    ]
+  },
+  "7(4)": {
+    "points": [
+      {
+        "id": "year",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "LARGE CELEBRATIONS",
+          "field": "EVENT DATE",
+          "accept": [
+            {
+              "op": "between",
+              "low": {
+                "date": "01-01-2027"
+              },
+              "high": {
+                "date": "31-12-2027"
+              }
+            },
+            [
+              {
+                "op": ">=",
+                "value": {
+                  "date": "01-01-2027"
+                }
+              },
+              {
+                "op": "<=",
+                "value": {
+                  "date": "31-12-2027"
+                }
+              }
+            ],
+            [
+              {
+                "op": ">=",
+                "value": {
+                  "date": "01-01-2027"
+                }
+              },
+              {
+                "op": "<",
+                "value": {
+                  "date": "01-01-2028"
+                }
+              }
+            ]
+          ],
+          "rows": "any"
+        },
+        "why_not_awarded": "Your EVENT DATE criteria do not find every event in 2027.",
+        "how_to_improve": "Type Between #01/01/2027# And #31/12/2027# under EVENT DATE."
+      }
+    ]
+  },
+  "7(5)": {
+    "points": [
+      {
+        "id": "repeated",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_criterion",
+              "query": "LARGE CELEBRATIONS",
+              "field": "GUESTS",
+              "accept": [
+                {
+                  "op": ">=",
+                  "value": 100
+                },
+                {
+                  "op": ">",
+                  "value": 100
+                }
+              ],
+              "rows": "every"
+            },
+            {
+              "kind": "query_criterion",
+              "query": "LARGE CELEBRATIONS",
+              "field": "EVENT DATE",
+              "accept": [
+                {
+                  "op": "between",
+                  "low": {
+                    "date": "01-01-2027"
+                  },
+                  "high": {
+                    "date": "31-12-2027"
+                  }
+                },
+                [
+                  {
+                    "op": ">=",
+                    "value": {
+                      "date": "01-01-2027"
+                    }
+                  },
+                  {
+                    "op": "<=",
+                    "value": {
+                      "date": "31-12-2027"
+                    }
+                  }
+                ],
+                [
+                  {
+                    "op": ">=",
+                    "value": {
+                      "date": "01-01-2027"
+                    }
+                  },
+                  {
+                    "op": "<",
+                    "value": {
+                      "date": "01-01-2028"
+                    }
+                  }
+                ]
+              ],
+              "rows": "every"
+            }
+          ]
+        },
+        "why_not_awarded": "Your GUESTS and EVENT DATE criteria are not on every criteria row, so the Or row finds extra events.",
+        "how_to_improve": "Copy the GUESTS and EVENT DATE criteria onto the Or row too."
+      }
+    ]
+  },
+  "7(6)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "LARGE CELEBRATIONS",
+              "sort": [
+                {
+                  "field": "EVENT DATE",
+                  "descending": false
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "LARGE CELEBRATIONS",
+              "first_row": {
+                "FIRST NAME": "Raj",
+                "SURNAME": "Taylor",
+                "EVENT DATE": {
+                  "date": "27-01-2027"
+                }
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your LARGE CELEBRATIONS query is not sorted ascending on EVENT DATE, with Raj Taylor 27/01/2027 first.",
+        "how_to_improve": "Set the Sort row under EVENT DATE to Ascending."
+      }
+    ]
+  },
+  "8a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Large Celebrations 2027"
+          },
+          "expect": {
+            "font_class": "serif"
+          }
+        },
+        "why_not_awarded": "Your report title is missing, misspelt, or not in a serif font.",
+        "how_to_improve": "Put the title Large Celebrations 2027 in the Report Header and use a serif font."
+      }
+    ]
+  },
+  "8b": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "AL NOOR LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "left",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not at the top left of your Report Header.",
+        "how_to_improve": "Insert the logo in the Report Header and move it to the top left."
+      }
+    ]
+  },
+  "8c": {
+    "points": [
+      {
+        "id": "image",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "BALLOONS"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "right",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The BALLOONS image is not at the top right of your Report Header.",
+        "how_to_improve": "Insert the BALLOONS image in the Report Header and move it to the top right."
+      }
+    ]
+  },
+  "8d": {
+    "points": [
+      {
+        "id": "company",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "header",
+          "contains": [
+            "Al Noor Events"
+          ]
+        },
+        "why_not_awarded": "Al Noor Events is not shown in your Report Header.",
+        "how_to_improve": "Add a label with Al Noor Events to the Report Header."
+      }
+    ]
+  },
+  "8e": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "LARGE CELEBRATIONS REPORT",
+              "fields": [
+                "FIRST NAME",
+                "SURNAME",
+                "CONTACT NUMBER",
+                "EVENT TYPE",
+                "EVENT DATE",
+                "VENUE",
+                "GUESTS"
+              ],
+              "order": "left_to_right"
+            },
+            {
+              "kind": "layout",
+              "object": "report",
+              "name": "LARGE CELEBRATIONS REPORT",
+              "layout": "tabular"
+            },
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "LARGE CELEBRATIONS REPORT",
+              "orientation": "landscape"
+            }
+          ]
+        },
+        "why_not_awarded": "Your report does not show only the 7 query fields in order, tabular, in landscape.",
+        "how_to_improve": "Make the report from the query with its 7 fields in order, Tabular and Landscape."
+      }
+    ]
+  },
+  "8f": {
+    "points": [
+      {
+        "id": "order",
+        "marks": 1,
+        "check": {
+          "kind": "report_sort",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "by": [
+            {
+              "field": "EVENT DATE"
+            }
+          ],
+          "allow_record_source_order": true
+        },
+        "why_not_awarded": "Your report records are not in ascending order of EVENT DATE.",
+        "how_to_improve": "Sort on EVENT DATE ascending, in the query or in Group, Sort and Total, and do not group."
+      }
+    ]
+  },
+  "8g": {
+    "points": [
+      {
+        "id": "headings",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "page_header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "FIRST NAME",
+              "SURNAME",
+              "CONTACT NUMBER",
+              "EVENT TYPE",
+              "EVENT DATE",
+              "VENUE",
+              "GUESTS"
+            ]
+          },
+          "expect": {
+            "font_class": "serif"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label is in a serif font.",
+        "how_to_improve": "Select every heading label in the Page Header and choose a serif font."
+      }
+    ]
+  },
+  "8h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ]
+          },
+          "expect": {
+            "align": "Left"
+          },
+          "match": "all"
+        },
+        "why_not_awarded": "Not every text box in the Detail section is aligned left.",
+        "how_to_improve": "Select every text box in the Detail section and set Text Align to Left."
+      }
+    ]
+  },
+  "8i": {
+    "points": [
+      {
+        "id": "footer",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "page_footer",
+          "contains": [
+            "Al Noor Events"
+          ],
+          "numbers_at_least": 2,
+          "contains_pupil_name": true
+        },
+        "why_not_awarded": "Your Page Footer does not show Al Noor Events, your name, your candidate number and the centre number.",
+        "how_to_improve": "Add a label to the Page Footer with Al Noor Events, your name, your candidate number and the centre number."
+      }
+    ]
+  },
+  "8j": {
+    "points": [
+      {
+        "id": "no-date",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "LARGE CELEBRATIONS REPORT",
+          "section": "any",
+          "select": {
+            "control_source_contains": [
+              "Now()",
+              "Date()",
+              "Time()",
+              "[Page]",
+              "[Pages]"
+            ]
+          },
+          "match": "none"
+        },
+        "why_not_awarded": "Your report still has a date or page number control.",
+        "how_to_improve": "In Design view delete the date and the page number text boxes."
+      }
+    ]
+  },
+  "8k": {
+    "points": [
+      {
+        "id": "print",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Print view: nothing truncated, one side of A4; check the screenshot."
+        },
+        "why_not_awarded": "Your report is cut off or runs onto a second page in print view.",
+        "how_to_improve": "Make the columns fit and check Print Preview shows one page."
+      }
+    ]
+  },
+  "9(1)": {
+    "points": [
+      {
+        "id": "columnar",
+        "marks": 1,
+        "check": {
+          "kind": "layout",
+          "object": "report",
+          "name": "CORPORATE CATERING REPORT",
+          "layout": "columnar"
+        },
+        "why_not_awarded": "Your CORPORATE CATERING REPORT is not columnar.",
+        "how_to_improve": "Make the report with Report Wizard and choose the Columnar layout."
+      }
+    ]
+  },
+  "9(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "CORPORATE CATERING REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Corporate Events with Catering"
+          }
+        },
+        "why_not_awarded": "The title Corporate Events with Catering is not in your Report Header.",
+        "how_to_improve": "Put the title Corporate Events with Catering in the Report Header."
+      }
+    ]
+  },
+  "9(3)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "CORPORATE CATERING REPORT",
+              "record_source": "CORPORATE CATERING"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "CORPORATE CATERING REPORT",
+              "fields": [
+                "EVENT ID",
+                "CLIENT ID",
+                "VENUE",
+                "GUESTS"
+              ]
+            },
+            {
+              "kind": "report_sort",
+              "name": "CORPORATE CATERING REPORT",
+              "by": [
+                {
+                  "field": "EVENT DATE"
+                }
+              ],
+              "allow_record_source_order": true
+            },
+            {
+              "kind": "query_result",
+              "query": "CORPORATE CATERING",
+              "first_row": {
+                "CLIENT ID": "C008",
+                "VENUE": "Hotel Ballroom"
+              },
+              "last_row": {
+                "CLIENT ID": "C014",
+                "VENUE": "Garden"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your CORPORATE CATERING REPORT does not show only the 4 query fields, with C008 Hotel Ballroom first and C014 Garden last.",
+        "how_to_improve": "Base the report on the CORPORATE CATERING query, show only its 4 fields and keep the query's sort."
+      }
+    ]
+  }
+}

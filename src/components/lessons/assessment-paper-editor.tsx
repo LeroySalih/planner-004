@@ -25,6 +25,7 @@ import {
 import { validateQuestionEvidence } from "@/lib/powerpoint-assessment/evidence-spec"
 import { questionImageReason, questionModelProblem } from "@/lib/assessment-paper/question-model"
 import { practicalTypeConfig, type PracticalAssessmentType } from "@/lib/practical-assessment/types"
+import { ADD_RULES_NOTE, noRulesMessage } from "@/lib/database-assessment/rule-messages"
 import type { PracticalUploadSlot } from "@/types"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -426,8 +427,11 @@ export function AssessmentPaperEditor({
         return
       }
       applySetup(result.data)
+      // A database assessment's questions need marking rules: say which have none.
+      const missingRules = result.data.ruleMarking?.missing ?? []
       toast.success("Questions saved", {
-        description: `The ${powerPoint ? "assessment" : "paper"} is out of ${result.data.maxMarks}.`,
+        description: `The ${powerPoint ? "assessment" : "paper"} is out of ${result.data.maxMarks}.`
+          + (missingRules.length > 0 ? ` ${ADD_RULES_NOTE}: ${noRulesMessage(missingRules)}` : ""),
       })
       onSaved?.()
       onQuestionsSaved?.()
@@ -717,6 +721,30 @@ export function AssessmentPaperEditor({
             </Button>
           </div>
         </div>
+        {setup.ruleMarking ? (
+          <div
+            className={cn(
+              "space-y-1 rounded-md border px-3 py-2 text-sm",
+              setup.ruleMarking.missing.length > 0 || setup.ruleMarking.aiMarked === 0
+                ? "border-amber-500/50 bg-amber-500/10"
+                : "border-border bg-muted/40",
+            )}
+          >
+            <p className="font-medium text-foreground">
+              {setup.ruleMarking.text}
+              <span className="font-normal text-muted-foreground">
+                {" "}
+                · rule marking {setup.ruleMarking.mode === "off" ? "off" : setup.ruleMarking.mode === "shadow" ? "in shadow (the AI marks; the rules are recorded beside it)" : "on"}
+              </span>
+            </p>
+            {setup.ruleMarking.missing.length > 0 || setup.ruleMarking.aiMarked === 0 ? (
+              <p className="text-muted-foreground">
+                {ADD_RULES_NOTE}.{setup.ruleMarking.missing.length > 0 ? ` ${noRulesMessage(setup.ruleMarking.missing)}` : ""} The
+                rules are written outside the editor (scripts/load-database-rules.sh, or MCP set_assessment_activity_questions).
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         {proposals.size > 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary/5 px-3 py-2">
             <span className="text-sm text-muted-foreground">
@@ -786,6 +814,18 @@ export function AssessmentPaperEditor({
                         disabled={isSavingQuestions}
                       />
                     </div>
+                    {setup.ruleMarking && question.marking !== "teacher" ? (
+                      <span
+                        className={cn(
+                          "mb-2 rounded px-1.5 py-0.5 text-xs",
+                          setup.questions.find((q) => q.questionId === question.key)?.hasRules
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                        )}
+                      >
+                        {setup.questions.find((q) => q.questionId === question.key)?.hasRules ? "Rules" : "No rules"}
+                      </span>
+                    ) : null}
                     <div className="ml-auto flex gap-1">
                       <Button
                         type="button"

@@ -34,6 +34,17 @@ import { handInPowerPointAssessment, listSuppliedImages } from '@/lib/powerpoint
 import { evidenceFromRow, evidenceWarnings, type DatabaseEvidenceReport, type EvidenceKind, type SlotEvidence } from '@/lib/powerpoint-assessment/reading'
 import { practicalBodySchema, practicalTypeConfig, type PracticalAssessmentType } from '@/lib/practical-assessment/types'
 import { pupilMembershipSql } from '@/lib/roles/pupil-membership'
+import {
+  ADD_RULES_NOTE,
+  noRulesMessage,
+  readRuleCoverage,
+  readRuleResults,
+  rulesHash,
+  setRuleMarkingMode,
+  type RuleCoverage,
+  type RuleMarkingMode,
+  type StoredRuleResult,
+} from '@/lib/database-assessment/rule-marking'
 import { AssessmentPaperActivityBodySchema, type PracticalUploadSlot } from '@/types'
 
 // MCP reads and settings for assessment-paper and practical (PowerPoint and
@@ -88,6 +99,18 @@ export const AssessmentActivityQuestionsInput = jsonArray(
         + `A question whose marker is sent pictures (every assessment-paper question; slide_images, file, or evidence_section with want "screenshots" or "both") `
         + `must use a high-resolution vision model (${highVisionQuestionModels(MODEL_CATALOGUE).map((e) => `"${e.model}"`).join(' or ')}).`,
       ),
+    rules: z
+      .preprocess(
+        (v) => (typeof v === 'string' ? (v.trim() === '' || v.trim() === 'null' ? null : JSON.parse(v)) : v),
+        z.record(z.string(), z.unknown()).nullable(),
+      )
+      .optional()
+      .describe(
+        'Database assessments only: the question\'s marking rules, { points: [{ id, marks, check, why_not_awarded, how_to_improve }] } '
+        + '(the rule language of src/lib/database-assessment/rules/schema.ts; a process or screenshot point is { kind: "manual", reason }). '
+        + 'The points\' marks must add up to max_marks; refused on a question marked by the teacher. Include rules for every question the AI marks. '
+        + 'Omit to keep the current rules; null clears them. May be a JSON string.',
+      ),
     criteria: jsonArray(
       z.object({
         success_criteria_id: z.string().min(1).describe('A success criterion the question tests.'),
@@ -110,6 +133,7 @@ export function toAssessmentQuestionInputs(
     ...(q.depends_on === undefined ? {} : { dependsOn: q.depends_on?.trim() || null }),
     ...(q.evidence === undefined ? {} : { evidence: q.evidence }),
     ...(q.marking_model === undefined ? {} : { markingModel: q.marking_model?.trim() || null }),
+    ...(q.rules === undefined ? {} : { rules: q.rules }),
     criteria: q.criteria.map((c) => ({ successCriteriaId: c.success_criteria_id, maxMarks: c.max_marks })),
   }))
 }
@@ -137,11 +161,18 @@ export type MarkSchemeRemarking = {
  */
 export async function setAssessmentActivityQuestions(
   activityId: string,
-  questions: z.infer<typeof AssessmentActivityQuestionsInput>,
-  options: { remark: boolean },
+  questions: z.infer<typeof AssessmentActivityQuestionsInput> | undefined,
+  options: { remark: boolean; ruleMarking?: RuleMarkingMode },
 ): Promise<MarkSchemeRemarking> {
+  if (questions === undefined) {
+    if (!options.ruleMarking) throw new Error('Send questions, or rule_marking alone to change only the rule marking mode.')
+    await setRuleMarkingMode(activityId, options.ruleMarking)
+    return { remark: options.remark, changed_questions: [], submissions_queued: 0, question_marks_queued: 0, already_queued: 0, skipped_teacher_marked: 0 }
+  }
   const before = new Map((await readAssessmentQuestions(activityId)).map((q) => [q.questionId, q.markScheme?.trim() ?? '']))
   const after = await setAssessmentQuestions(activityId, toAssessmentQuestionInputs(questions))
+  // After the questions, so one call can add the rules and switch them on.
+  if (options.ruleMarking) await setRuleMarkingMode(activityId, options.ruleMarking)
   const changed = after.filter((q) => before.has(q.questionId) && before.get(q.questionId) !== (q.markScheme?.trim() ?? ''))
   const remarking: MarkSchemeRemarking = {
     remark: options.remark,
@@ -169,6 +200,18 @@ export async function setAssessmentActivityQuestions(
   }
   if (remarking.question_marks_queued > 0) void triggerQueueProcessor()
   return remarking
+}
+
+/** A database assessment's rule marking as the MCP tools report it. */
+export function describeRuleMarking(coverage: RuleCoverage) {
+  return {
+    mode: coverage.mode,
+    coverage: `rules: ${coverage.withRules} of ${coverage.aiMarked} AI-marked questions`,
+    ai_marked: coverage.aiMarked,
+    with_rules: coverage.withRules,
+    missing: coverage.missing,
+    note: coverage.missing.length > 0 ? `${noRulesMessage(coverage.missing)} ${ADD_RULES_NOTE} (rules on set_assessment_activity_questions).` : null,
+  }
 }
 
 /** One line for the tool's text result. */
@@ -275,6 +318,8 @@ async function readQuestionsWithCriteria(activityId: string, options?: { evidenc
     marking: q.marking,
     depends_on: q.dependsOnQuestionId ? labelOf.get(q.dependsOnQuestionId) ?? null : null,
     ...(options?.evidence ? { evidence: q.evidence as QuestionEvidence[] } : {}),
+    // Database assessments: whether the question has marking rules (migration 154).
+    ...(isDatabaseAssessmentType(options?.modelsFor) ? { has_rules: q.rules !== null } : {}),
     ...(activityRoute
       ? (() => {
           const isPaper = isAssessmentPaperType(options!.modelsFor)
@@ -550,6 +595,8 @@ export async function getAssessmentActivity(activityId: string) {
         uploaded_at: image.uploaded_at,
       })),
       questions,
+      // Database assessments: the rule marking mode and how many questions the AI marks have rules.
+      ...(isDatabaseAssessmentType(type) ? { rule_marking: describeRuleMarking(await readRuleCoverage(activityId, activity.body_data)) } : {}),
       handed_in_count: powerPointPupils.filter((p) => p.handed_in).length,
       pupils: powerPointPupils as AssessmentActivityPupil[],
     }
@@ -656,6 +703,9 @@ export async function getAssessmentActivityResult(activityId: string, pupilId: s
   const submissionId = submission?.submission_id ?? null
 
   const questions = await readQuestionsWithCriteria(activityId)
+  const isDatabase = isDatabaseAssessmentType(activity.type)
+  const ruleOf = new Map(isDatabase ? (await readAssessmentQuestions(activityId)).map((q) => [q.questionId, q.rules]) : [])
+  const ruleResults = isDatabase ? await readRuleResults(submissionId) : new Map<string, StoredRuleResult>()
   const { rows: questionMarks } = await query<{ question_id: string; awarded: number; provenance: string }>(
     'select question_id, awarded, provenance from submission_question_marks where submission_id = $1',
     [submissionId],
@@ -783,6 +833,32 @@ export async function getAssessmentActivityResult(activityId: string, pupilId: s
               // The database report sections the marker is given for this
               // question, one per database source. Teacher-only: no pupil view shows it.
               evidence_texts: powerPointQuestion.get(q.question_id)?.evidenceTexts ?? [],
+              // The latest run of the question's rules on this submission, beside
+              // the AI's mark (migration 154). Teacher-only. applied: the rules
+              // wrote the marks; current: run with the question's present rules.
+              has_rules: (ruleOf.get(q.question_id) ?? null) !== null,
+              rule_result: (() => {
+                const stored = ruleResults.get(q.question_id)
+                if (!stored) return null
+                const rules = ruleOf.get(q.question_id) ?? null
+                return {
+                  mode: stored.mode,
+                  applied: stored.applied,
+                  decided: stored.decided,
+                  awarded: stored.awarded,
+                  total: stored.result.total,
+                  undecided_marks: stored.result.undecided_marks,
+                  current: rules !== null && rulesHash(rules) === stored.rulesHash,
+                  evaluated_at: stored.evaluatedAt,
+                  points: stored.result.points.map((p) => ({
+                    id: p.id,
+                    marks: p.marks,
+                    status: p.status,
+                    awarded: p.awarded,
+                    reason: p.reason,
+                  })),
+                }
+              })(),
             }
           : {}),
         // What the reader found; null until the script is read. provenance

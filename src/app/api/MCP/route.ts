@@ -1753,7 +1753,14 @@ A body_data over a limit is refused with isError and error.code LIMIT_EXCEEDED (
 
         const activity = await createActivity(lesson_id, type, title ?? null, resolvedBodyData, is_summative, max_marks)
         return {
-          content: [{ type: 'text' as const, text: `Created activity ${activity.activity_id} • ${activity.type}${activity.title ? ` — ${activity.title}` : ''}` }],
+          content: [{
+            type: 'text' as const,
+            text: `Created activity ${activity.activity_id} • ${activity.type}${activity.title ? ` — ${activity.title}` : ''}`
+              // A new database assessment: its questions need marking rules.
+              + (activity.type === 'database-assessment'
+                ? '. Add marking rules for each question: include rules for every question the AI marks in set_assessment_activity_questions.'
+                : ''),
+          }],
           structuredContent: { activity },
         }
       } catch (error) {
@@ -3387,7 +3394,10 @@ The result is checked as create_activity checks it; a body over a limit is refus
     + 'default all but records, forms, reports and single queries, forms and reports), evidence_section, file and reference_file; '
     + '(4) pupils upload and press Hand in (a teacher can upload for a pupil with kind practical_file and hand in with hand_in_powerpoint_assessment); marking starts on hand-in; '
     + '(5) get_assessment_activity / get_assessment_activity_result to check, get_practical_assessment_evidence to see what the reader took from each file, '
-    + 'set_assessment_activity_question_marks to correct or confirm. There are no scripts. .mdb files are refused: pupils save as .accdb.'
+    + 'set_assessment_activity_question_marks to correct or confirm. There are no scripts. .mdb files are refused: pupils save as .accdb. '
+    + 'Rule marking: include rules for every question the AI marks (set_assessment_activity_questions rules: points checked on the pupil\'s database by code; a process or screenshot point is { kind: "manual" }); '
+    + 'a reply names the questions with no rules. rule_marking "shadow" runs the rules beside the AI and records both (get_assessment_activity_result rule_result); '
+    + '"on" marks a question by its rules, with no model call, when every point is decided, else by the AI. Neither can be set while a question the AI marks has no rules.'
   const assessmentActivityTool = async <T,>(key: string, action: () => Promise<T>, describe: (value: T) => string) => {
     try {
       const value = await action()
@@ -3405,7 +3415,7 @@ The result is checked as create_activity checks it; a body over a limit is refus
       description:
         'Return an assessment-paper (kind "assessment-paper"), PowerPoint assessment (kind "powerpoint-assessment") or database assessment (kind "database-assessment") activity. '
         + 'A PowerPoint or database assessment returns, instead of scripts and front sheet checks: body.upload_slots, body.evidence_template_file, supplied_images (name, file_name, size; always [] on a database assessment), '
-        + 'body.starting_database_file (database assessments only), '
+        + 'body.starting_database_file and rule_marking { mode "off" | "shadow" | "on", coverage "rules: n of m AI-marked questions", missing (labels), note } (database assessments only; each question also has has_rules), '
         + 'each question\'s evidence sources, handed_in_count, and per pupil handed_in, files (each slot with its file, reader_status "ok" | "error" | null and reader_error) '
         + 'and missing_required, beside marks, mark_status, mark_error and progress. '
         + 'An assessment paper returns whether the question paper and mark scheme are attached, '
@@ -3425,7 +3435,10 @@ The result is checked as create_activity checks it; a body over a limit is refus
         + (a.kind !== 'assessment-paper'
           ? a.kind === 'powerpoint-assessment'
             ? `${a.body.upload_slots.length} upload slots, ${a.supplied_images.length} supplied images, ${a.handed_in_count}/${a.pupils.length} handed in.`
-            : `${a.body.upload_slots.length} upload slots, ${a.handed_in_count}/${a.pupils.length} handed in.`
+            : `${a.body.upload_slots.length} upload slots, ${a.handed_in_count}/${a.pupils.length} handed in. `
+              + ('rule_marking' in a && a.rule_marking
+                ? `Rule marking ${a.rule_marking.mode}, ${a.rule_marking.coverage}.${a.rule_marking.note ? ` ${a.rule_marking.note}` : ''}`
+                : '')
           : `question paper ${a.body.has_question_paper ? 'attached' : 'missing'}, ${a.scripts_count}/${a.pupils.length} scripts uploaded `
             + `(front sheet check: ${a.front_sheet_checks.passed} passed, ${a.front_sheet_checks.failed} held, ${a.front_sheet_checks.unchecked} not checked).`)),
   )
@@ -3458,23 +3471,35 @@ The result is checked as create_activity checks it; a body over a limit is refus
         + '(not teacher-only questions, blank answers, a question a teacher has marked in full, or a folded paper; a job already waiting is not duplicated). '
         + 'remark false saves the mark schemes only: existing marks and comments stay, and marking from now on uses the new text. '
         + 'Either way a teacher\'s marks and comments are kept. The result\'s remarking says what was queued. '
+        + 'Database assessments: per question, rules (the marking rules, { points: [...] }, kept when omitted, null clears; their points\' marks add up to max_marks; '
+        + 'refused on a teacher-marked question or another type). Include rules for every question the AI marks: the reply names any question without them ("No rules provided for questions: …"). '
+        + 'rule_marking ("off" | "shadow" | "on") sets the activity\'s rule marking after the questions are saved: shadow runs the rules beside the AI marker and records both; '
+        + 'on marks a question by its rules, with no model call, when every point is decided, else by the AI. shadow and on are refused while a question the AI marks has no rules. '
+        + 'Send rule_marking without questions to change only the mode. '
         + 'Arrays may be sent as JSON strings.',
       inputSchema: {
         activity_id: z.string().min(1).describe('The assessment-paper, PowerPoint assessment or database assessment activity id.'),
-        questions: AssessmentActivityQuestionsInput.describe('Every question, in paper order. May be a JSON string.'),
+        questions: AssessmentActivityQuestionsInput.optional().describe('Every question, in paper order. May be a JSON string. Omit only to change rule_marking alone.'),
         remark: mcpBoolean.optional().describe('Re-mark existing work on questions whose mark_scheme changed (default true). false: save only.'),
+        rule_marking: z
+          .enum(['off', 'shadow', 'on'])
+          .optional()
+          .describe('Database assessments only: the activity\'s rule marking mode. Omit to keep it.'),
       },
       outputSchema: { assessment_activity: z.record(z.string(), z.unknown()).nullable() },
     },
-    async ({ activity_id, questions, remark }) =>
+    async ({ activity_id, questions, remark, rule_marking }) =>
       assessmentActivityTool(
         'assessment_activity',
         async () => {
-          const remarking = await setAssessmentActivityQuestions(activity_id, questions, { remark: remark ?? true })
+          const remarking = await setAssessmentActivityQuestions(activity_id, questions, { remark: remark ?? true, ruleMarking: rule_marking })
           return { ...(await getAssessmentActivity(activity_id)), remarking }
         },
         (a) => `Updated ${a.activity.title ?? a.activity.activity_id}: ${a.questions.length} questions, ${a.activity.max_marks} marks. `
-          + describeMarkSchemeRemarking(a.remarking),
+          + describeMarkSchemeRemarking(a.remarking)
+          + ('rule_marking' in a && a.rule_marking
+            ? ` Rule marking ${a.rule_marking.mode}, ${a.rule_marking.coverage}.${a.rule_marking.note ? ` ${a.rule_marking.note}` : ''}`
+            : ''),
       ),
   )
 
@@ -3595,7 +3620,9 @@ The result is checked as create_activity checks it; a body over a limit is refus
         + 'how_to_improve, teacher_feedback, provenance ("teacher" = set by a teacher, never overwritten by the marker; "legacy" = carried over from an old paper) and ai_awarded (the AI marker\'s own mark). '
         + 'A PowerPoint or database assessment has script null and powerpoint (the practical files, whichever the type) { handed_in, files: [{ slot_key, label, kind, required, file_name, uploaded_at, reader_status, reader_error }], missing_headings, warnings, unplaced_pictures }, '
         + 'and each question also has evidence_sources and marker_evidence (the marker\'s note on the evidence it was given; teacher-only, never shown to pupils). '
-        + 'A database assessment\'s questions also have evidence_texts: [{ title, text }], the database report sections the marker is given for each database source (teacher-only). '
+        + 'A database assessment\'s questions also have evidence_texts: [{ title, text }], the database report sections the marker is given for each database source (teacher-only), '
+        + 'has_rules, and rule_result (teacher-only; null until the rules ran): the latest run of the question\'s marking rules on this submission beside the AI\'s mark, '
+        + '{ mode, applied (the rules wrote the marks), decided, awarded, total, undecided_marks, current (run with the present rules), evaluated_at, points: [{ id, marks, status pass | fail | undecided, awarded, reason }] }. '
         + 'For a typed answer the transcription is the pupil\'s text; otherwise it is a short digest of the evidence.',
       inputSchema: {
         activity_id: z.string().min(1).describe('The assessment-paper, PowerPoint assessment or database assessment activity id.'),

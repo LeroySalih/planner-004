@@ -1,0 +1,1261 @@
+{
+  "1a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Gulf Star Swim Academy"
+          },
+          "expect": {
+            "fore_colour": "white",
+            "background": "dark",
+            "one_line": true
+          }
+        },
+        "why_not_awarded": "Your form title is missing, is not \"Gulf Star Swim Academy\" in the Form Header, or is not white text on a dark background on one line.",
+        "how_to_improve": "Put a label with the title Gulf Star Swim Academy in the Form Header, make its text white, give the header a dark back colour and make the label wide enough for one line."
+      }
+    ]
+  },
+  "1b": {
+    "points": [
+      {
+        "id": "header-height",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "header",
+          "height_cm": 2
+        },
+        "why_not_awarded": "Your Form Header is not 2 cm high.",
+        "how_to_improve": "Select the Form Header bar, open the Property Sheet and set Height to 2 cm."
+      }
+    ]
+  },
+  "1c": {
+    "points": [
+      {
+        "id": "date-time",
+        "marks": 1,
+        "check": {
+          "kind": "any",
+          "checks": [
+            {
+              "kind": "control",
+              "object": "form",
+              "name": "MEMBER FORM",
+              "section": "header",
+              "select": {
+                "type": "text_box",
+                "control_source": "=Now()"
+              },
+              "expect": {
+                "format_in": [
+                  "",
+                  "General Date"
+                ]
+              }
+            },
+            {
+              "kind": "all",
+              "checks": [
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "MEMBER FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Date()"
+                  }
+                },
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "MEMBER FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Time()"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "There is no automatic date and time in your Form Header.",
+        "how_to_improve": "In Design view use Header/Footer > Date and Time and tick both the date and the time."
+      }
+    ]
+  },
+  "1d": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "GULF STAR LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "left",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not at the top left of your Form Header.",
+        "how_to_improve": "Insert the logo in the Form Header and move it to the top left."
+      }
+    ]
+  },
+  "1e": {
+    "points": [
+      {
+        "id": "heading-font",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "MEMBER ID",
+              "FIRST NAME",
+              "SURNAME",
+              "DATE OF BIRTH",
+              "PHONE",
+              "CITY",
+              "MEDICAL FORM"
+            ]
+          },
+          "expect": {
+            "font_class": "sans_serif",
+            "font_size": 14,
+            "bold": true
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not all of your field heading labels are a sans serif font, size 14, bold.",
+        "how_to_improve": "Select every field heading label and set the font to a sans serif font, size 14, bold."
+      }
+    ]
+  },
+  "1f": {
+    "points": [
+      {
+        "id": "heading-border",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "MEMBER ID",
+              "FIRST NAME",
+              "SURNAME",
+              "DATE OF BIRTH",
+              "PHONE",
+              "CITY",
+              "MEDICAL FORM"
+            ]
+          },
+          "expect": {
+            "border_style": "Transparent"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Some of your field heading labels still have a border.",
+        "how_to_improve": "Select every heading label and set Border Style to Transparent."
+      }
+    ]
+  },
+  "1g": {
+    "points": [
+      {
+        "id": "width",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "FIRST NAME",
+              "SURNAME"
+            ]
+          },
+          "expect": {
+            "width_cm": 5
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your FIRST NAME and SURNAME boxes are not both 5 cm wide.",
+        "how_to_improve": "Select the FIRST NAME and SURNAME boxes and set Width to 5 cm in the Property Sheet."
+      }
+    ]
+  },
+  "1h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "FIRST NAME",
+              "SURNAME"
+            ]
+          },
+          "expect": {
+            "align": "Center"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your FIRST NAME and SURNAME boxes are not both centred.",
+        "how_to_improve": "Select the FIRST NAME and SURNAME boxes (not their labels) and set Text Align to Center."
+      }
+    ]
+  },
+  "1i": {
+    "points": [
+      {
+        "id": "detail-colour",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "detail",
+          "back_colour": "pale"
+        },
+        "why_not_awarded": "Your Detail section is not a pale colour (it is white or too dark).",
+        "how_to_improve": "Select the Detail bar and set Back Color to a pale colour that is not white."
+      }
+    ]
+  },
+  "1j": {
+    "points": [
+      {
+        "id": "save-button",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "MEMBER FORM",
+          "section": "footer",
+          "select": {
+            "type": "command_button",
+            "caption": "Save Record"
+          },
+          "expect": {
+            "has_action": true
+          }
+        },
+        "why_not_awarded": "There is no Save Record button in your Form Footer.",
+        "how_to_improve": "Use the Button wizard in the Form Footer and choose Record Operations > Save Record."
+      }
+    ]
+  },
+  "1k": {
+    "points": [
+      {
+        "id": "form-view",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Form view must show every heading and value in full: check the screenshot."
+        },
+        "why_not_awarded": "Some text is cut off in your form view.",
+        "how_to_improve": "Make the labels and boxes wide enough to show all the text, then check in form view."
+      }
+    ]
+  },
+  "2(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "MEMBERS",
+          "in": "added",
+          "where": {
+            "FIRST NAME": {
+              "fuzzy": "Lina"
+            },
+            "SURNAME": {
+              "fuzzy": "Haddad"
+            },
+            "DATE OF BIRTH": {
+              "date": "14-06-2015"
+            }
+          }
+        },
+        "why_not_awarded": "The new member Lina Haddad, born 14/06/2015, is not in your MEMBERS table, or a value is wrong.",
+        "how_to_improve": "Use the form to add a new record with FIRST NAME Lina, SURNAME Haddad and DATE OF BIRTH 14/06/2015."
+      }
+    ]
+  },
+  "2(2)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "record_exists",
+              "table": "MEMBERS",
+              "in": "added",
+              "where": {
+                "FIRST NAME": {
+                  "fuzzy": "Lina"
+                },
+                "PHONE": {
+                  "exact": "0551234098"
+                },
+                "CITY": {
+                  "fuzzy": "Al Khobar"
+                },
+                "MEDICAL FORM": true
+              }
+            },
+            {
+              "kind": "manual",
+              "reason": "The screenshot must show the record in form view."
+            }
+          ]
+        },
+        "why_not_awarded": "The new member's PHONE (with its leading 0), CITY or MEDICAL FORM is wrong, or the screenshot is not in form view.",
+        "how_to_improve": "Type the phone number with its leading 0, Al Khobar as the city, tick MEDICAL FORM, and take the screenshot in form view."
+      }
+    ]
+  },
+  "3(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "CLASSES",
+          "in": "added",
+          "where": {
+            "CLASS ID": {
+              "exact": "SW13"
+            },
+            "CLASS NAME": {
+              "fuzzy": "Water Polo Juniors"
+            },
+            "LEVEL": {
+              "fuzzy": "Advanced"
+            },
+            "DAY": {
+              "fuzzy": "Friday"
+            },
+            "POOL": {
+              "fuzzy": "Outdoor"
+            },
+            "FEE": 620
+          }
+        },
+        "why_not_awarded": "The new class SW13 Water Polo Juniors is not in your CLASSES table, or a value is wrong.",
+        "how_to_improve": "Open CLASSES in datasheet view and type SW13, Water Polo Juniors, Advanced, Friday, Outdoor, 620 exactly."
+      }
+    ]
+  },
+  "3(2)": {
+    "points": [
+      {
+        "id": "datasheet",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "The record must be entered in datasheet view: check the screenshot."
+        },
+        "why_not_awarded": "Your screenshot does not show the record entered in datasheet view.",
+        "how_to_improve": "Enter the record in the table's datasheet view and screenshot it there."
+      }
+    ]
+  },
+  "4": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "table_sort",
+          "table": "CLASSES",
+          "by": [
+            {
+              "field": "CLASS NAME"
+            }
+          ]
+        },
+        "why_not_awarded": "Your CLASSES table is not saved sorted A to Z on CLASS NAME.",
+        "how_to_improve": "Open CLASSES, click in CLASS NAME, choose Sort Ascending, then save the table."
+      }
+    ]
+  },
+  "5(1)": {
+    "points": [
+      {
+        "id": "tabular",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "form",
+              "name": "CLASSES LIST FORM",
+              "record_source": "CLASSES"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "form",
+              "name": "CLASSES LIST FORM",
+              "fields": [
+                "CLASS ID",
+                "CLASS NAME",
+                "LEVEL",
+                "DAY",
+                "POOL",
+                "FEE"
+              ]
+            },
+            {
+              "kind": "layout",
+              "object": "form",
+              "name": "CLASSES LIST FORM",
+              "layout": "tabular"
+            }
+          ]
+        },
+        "why_not_awarded": "Your CLASSES LIST FORM is not a tabular form with every CLASSES field.",
+        "how_to_improve": "Make the form with Form Wizard: choose every field from CLASSES and the Tabular layout."
+      }
+    ]
+  },
+  "5(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "CLASSES LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Gulf Star – Classes"
+          }
+        },
+        "why_not_awarded": "The title Gulf Star – Classes is not in your Form Header.",
+        "how_to_improve": "Put a label with the title Gulf Star – Classes in the Form Header."
+      }
+    ]
+  },
+  "5(3)": {
+    "points": [
+      {
+        "id": "borders",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "CLASSES LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "CLASS ID",
+              "CLASS NAME",
+              "LEVEL",
+              "DAY",
+              "POOL",
+              "FEE"
+            ]
+          },
+          "expect": {
+            "border_style": "Solid",
+            "border_width_pt": 2
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label has a solid 2 pt border.",
+        "how_to_improve": "Select every heading label and set Border Style to Solid and Border Width to 2 pt."
+      }
+    ]
+  },
+  "6(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "MEDICAL FORM NEEDED",
+          "tables": [
+            "MEMBERS"
+          ],
+          "fields_shown": [
+            "FIRST NAME",
+            "SURNAME",
+            "PHONE"
+          ]
+        },
+        "why_not_awarded": "Your query does not use only MEMBERS, or does not show only FIRST NAME, SURNAME and PHONE in that order.",
+        "how_to_improve": "Use only MEMBERS and show FIRST NAME, SURNAME and PHONE, in that order."
+      }
+    ]
+  },
+  "6(2)": {
+    "points": [
+      {
+        "id": "city",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "MEDICAL FORM NEEDED",
+          "field": "CITY",
+          "accept": [
+            {
+              "op": "=",
+              "value": {
+                "fuzzy": "Al Khobar"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have the criteria \"Al Khobar\" for CITY.",
+        "how_to_improve": "Type \"Al Khobar\" in the Criteria row under CITY."
+      }
+    ]
+  },
+  "6(3)": {
+    "points": [
+      {
+        "id": "medical",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "MEDICAL FORM NEEDED",
+          "field": "MEDICAL FORM",
+          "accept": [
+            {
+              "op": "=",
+              "value": false
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have the criteria No for MEDICAL FORM.",
+        "how_to_improve": "Type No in the Criteria row under MEDICAL FORM."
+      }
+    ]
+  },
+  "6(4)": {
+    "points": [
+      {
+        "id": "dob",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "MEDICAL FORM NEEDED",
+          "field": "DATE OF BIRTH",
+          "accept": [
+            {
+              "op": ">",
+              "value": {
+                "date": "31-12-2014"
+              }
+            },
+            {
+              "op": ">=",
+              "value": {
+                "date": "01-01-2015"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your DATE OF BIRTH criteria do not find members born after 31/12/2014.",
+        "how_to_improve": "Type >#31/12/2014# in the Criteria row under DATE OF BIRTH."
+      }
+    ]
+  },
+  "6(5)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "MEDICAL FORM NEEDED",
+              "sort": [
+                {
+                  "field": "DATE OF BIRTH"
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "MEDICAL FORM NEEDED",
+              "first_row": {
+                "FIRST NAME": "Leo"
+              },
+              "last_row": {
+                "FIRST NAME": "Faisal"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your MEDICAL FORM NEEDED query is not sorted ascending on DATE OF BIRTH, with Leo Al-Qahtani first and Faisal Al-Shehri last.",
+        "how_to_improve": "Set the Sort row under DATE OF BIRTH to Ascending."
+      }
+    ]
+  },
+  "6(6)": {
+    "points": [
+      {
+        "id": "hidden",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "MEDICAL FORM NEEDED",
+              "hidden_fields_include": [
+                "DATE OF BIRTH"
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "MEDICAL FORM NEEDED",
+              "columns": [
+                "FIRST NAME",
+                "SURNAME",
+                "PHONE"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "DATE OF BIRTH is shown in your query results.",
+        "how_to_improve": "Untick the Show box under DATE OF BIRTH."
+      }
+    ]
+  },
+  "7(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "SATURDAY CLASSES",
+          "tables": [
+            "MEMBERS",
+            "ENROLMENTS",
+            "CLASSES"
+          ],
+          "fields_shown": [
+            "FIRST NAME",
+            "SURNAME",
+            "CLASS NAME",
+            "LEVEL",
+            "START DATE"
+          ]
+        },
+        "why_not_awarded": "Your query does not use the three tables, or does not show only the five fields in order.",
+        "how_to_improve": "Add MEMBERS, ENROLMENTS and CLASSES and show only the five fields the task lists."
+      }
+    ]
+  },
+  "7(2)": {
+    "points": [
+      {
+        "id": "level",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "SATURDAY CLASSES",
+          "field": "LEVEL",
+          "accept": [
+            {
+              "op": "in",
+              "values": [
+                "Beginner",
+                "Improver"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not find both Beginner and Improver classes.",
+        "how_to_improve": "Type \"Beginner\" Or \"Improver\" under LEVEL."
+      }
+    ]
+  },
+  "7(3)": {
+    "points": [
+      {
+        "id": "fee",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_criterion",
+              "query": "SATURDAY CLASSES",
+              "field": "FEE",
+              "accept": [
+                {
+                  "op": ">=",
+                  "value": 450
+                }
+              ]
+            },
+            {
+              "kind": "query_design",
+              "query": "SATURDAY CLASSES",
+              "hidden_fields_include": [
+                "FEE"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your FEE criteria are not >=450, or FEE is shown.",
+        "how_to_improve": "Type >=450 under FEE and untick its Show box."
+      }
+    ]
+  },
+  "7(4)": {
+    "points": [
+      {
+        "id": "feb",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_criterion",
+              "query": "SATURDAY CLASSES",
+              "field": "START DATE",
+              "accept": [
+                {
+                  "op": "between",
+                  "low": {
+                    "date": "01-02-2027"
+                  },
+                  "high": {
+                    "date": "28-02-2027"
+                  }
+                },
+                [
+                  {
+                    "op": ">=",
+                    "value": {
+                      "date": "01-02-2027"
+                    }
+                  },
+                  {
+                    "op": "<=",
+                    "value": {
+                      "date": "28-02-2027"
+                    }
+                  }
+                ]
+              ]
+            },
+            {
+              "kind": "query_criterion",
+              "query": "SATURDAY CLASSES",
+              "field": "DAY",
+              "accept": [
+                {
+                  "op": "=",
+                  "value": "Saturday"
+                }
+              ]
+            },
+            {
+              "kind": "query_criterion",
+              "query": "SATURDAY CLASSES",
+              "field": "PAID",
+              "accept": [
+                {
+                  "op": "=",
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have all of: START DATE in February 2027, DAY Saturday and PAID Yes.",
+        "how_to_improve": "Add Between #01/02/2027# And #28/02/2027# under START DATE, \"Saturday\" under DAY and Yes under PAID."
+      }
+    ]
+  },
+  "7(5)": {
+    "points": [
+      {
+        "id": "repeated",
+        "marks": 1,
+        "check": {
+          "kind": "query_result",
+          "query": "SATURDAY CLASSES",
+          "row_count": {
+            "equals": 8
+          }
+        },
+        "why_not_awarded": "Your query does not give the 8 expected records: the criteria are not repeated on the Or row.",
+        "how_to_improve": "Copy the date, DAY, PAID and FEE criteria onto the Or row too."
+      }
+    ]
+  },
+  "7(6)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "SATURDAY CLASSES",
+          "sort": [
+            {
+              "field": "SURNAME"
+            },
+            {
+              "field": "START DATE"
+            }
+          ]
+        },
+        "why_not_awarded": "Your query is not sorted on SURNAME then START DATE, ascending.",
+        "how_to_improve": "Set Sort Ascending under SURNAME and under START DATE, with SURNAME to the left."
+      }
+    ]
+  },
+  "8a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Saturday Swimming Classes – February"
+          },
+          "expect": {
+            "font_class": "serif"
+          }
+        },
+        "why_not_awarded": "Your report title is missing, misspelt, or not in a serif font.",
+        "how_to_improve": "Put the title in the Report Header and use a serif font."
+      }
+    ]
+  },
+  "8b": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "GULF STAR LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "right",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not at the top right of your Report Header.",
+        "how_to_improve": "Insert the logo in the Report Header and move it to the top right."
+      }
+    ]
+  },
+  "8c": {
+    "points": [
+      {
+        "id": "swimmer",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "SWIMMER"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "left",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The SWIMMER image is not at the top left of your Report Header.",
+        "how_to_improve": "Insert the SWIMMER image in the Report Header and move it to the top left."
+      }
+    ]
+  },
+  "8d": {
+    "points": [
+      {
+        "id": "company",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "header",
+          "contains": [
+            "Gulf Star Swim Academy"
+          ]
+        },
+        "why_not_awarded": "Gulf Star Swim Academy is not shown in your Report Header.",
+        "how_to_improve": "Add a label with Gulf Star Swim Academy to the Report Header."
+      }
+    ]
+  },
+  "8e": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "SATURDAY CLASSES REPORT",
+              "fields": [
+                "FIRST NAME",
+                "SURNAME",
+                "CLASS NAME",
+                "LEVEL",
+                "START DATE"
+              ],
+              "order": "left_to_right"
+            },
+            {
+              "kind": "layout",
+              "object": "report",
+              "name": "SATURDAY CLASSES REPORT",
+              "layout": "tabular"
+            },
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "SATURDAY CLASSES REPORT",
+              "orientation": "portrait"
+            }
+          ]
+        },
+        "why_not_awarded": "Your report does not show only the 5 query fields in order, tabular, in portrait.",
+        "how_to_improve": "Make the report from the query with its 5 fields in order, Tabular and Portrait."
+      }
+    ]
+  },
+  "8f": {
+    "points": [
+      {
+        "id": "order",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "report_sort",
+              "name": "SATURDAY CLASSES REPORT",
+              "by": [
+                {
+                  "field": "SURNAME"
+                },
+                {
+                  "field": "START DATE"
+                }
+              ],
+              "allow_record_source_order": true
+            },
+            {
+              "kind": "query_result",
+              "query": "SATURDAY CLASSES",
+              "first_row": {
+                "FIRST NAME": "Reem",
+                "SURNAME": {
+                  "fuzzy": "Al-Ghamdi"
+                }
+              },
+              "last_row": {
+                "FIRST NAME": "Mariam",
+                "SURNAME": "Wilson"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your report records are not in order of SURNAME then START DATE, with Reem Al-Ghamdi first and Mariam Wilson last.",
+        "how_to_improve": "Sort on SURNAME then START DATE, in the query or in Group, Sort and Total, and do not group."
+      }
+    ]
+  },
+  "8g": {
+    "points": [
+      {
+        "id": "headings",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "page_header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "FIRST NAME",
+              "SURNAME",
+              "CLASS NAME",
+              "LEVEL",
+              "START DATE"
+            ]
+          },
+          "expect": {
+            "font_class": "serif"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label is in a serif font.",
+        "how_to_improve": "Select every heading label in the Page Header and choose a serif font."
+      }
+    ]
+  },
+  "8h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ]
+          },
+          "expect": {
+            "align": "Left"
+          },
+          "match": "all"
+        },
+        "why_not_awarded": "Not every text box in the Detail section is aligned left.",
+        "how_to_improve": "Select every text box in the Detail section and set Text Align to Left."
+      }
+    ]
+  },
+  "8i": {
+    "points": [
+      {
+        "id": "footer",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "page_footer",
+          "contains": [
+            "Gulf Star Swim Academy"
+          ],
+          "numbers_at_least": 2,
+          "contains_pupil_name": true
+        },
+        "why_not_awarded": "Your Page Footer does not show Gulf Star Swim Academy, your name, your candidate number and the centre number.",
+        "how_to_improve": "Add a label to the Page Footer with Gulf Star Swim Academy, your name, your candidate number and the centre number."
+      }
+    ]
+  },
+  "8j": {
+    "points": [
+      {
+        "id": "no-date",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "SATURDAY CLASSES REPORT",
+          "section": "any",
+          "select": {
+            "control_source_contains": [
+              "Now()",
+              "Date()",
+              "Time()",
+              "[Page]",
+              "[Pages]"
+            ]
+          },
+          "match": "none"
+        },
+        "why_not_awarded": "Your report still has a date or page number control.",
+        "how_to_improve": "In Design view delete the date and the page number text boxes."
+      }
+    ]
+  },
+  "8k": {
+    "points": [
+      {
+        "id": "print",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Print view: nothing truncated, one side of A4; check the screenshot."
+        },
+        "why_not_awarded": "Your report is cut off or runs onto a second page in print view.",
+        "how_to_improve": "Make the columns fit and check Print Preview shows one page."
+      }
+    ]
+  },
+  "9(1)": {
+    "points": [
+      {
+        "id": "columnar",
+        "marks": 1,
+        "check": {
+          "kind": "layout",
+          "object": "report",
+          "name": "MEDICAL FORM NEEDED REPORT",
+          "layout": "columnar"
+        },
+        "why_not_awarded": "Your MEDICAL FORM NEEDED REPORT is not columnar.",
+        "how_to_improve": "Make the report with Report Wizard and choose the Columnar layout."
+      }
+    ]
+  },
+  "9(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "MEDICAL FORM NEEDED REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Medical Forms Needed"
+          }
+        },
+        "why_not_awarded": "The title Medical Forms Needed is not in your Report Header.",
+        "how_to_improve": "Put the title Medical Forms Needed in the Report Header."
+      }
+    ]
+  },
+  "9(3)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "MEDICAL FORM NEEDED REPORT",
+              "record_source": "MEDICAL FORM NEEDED"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "MEDICAL FORM NEEDED REPORT",
+              "fields": [
+                "FIRST NAME",
+                "SURNAME",
+                "PHONE"
+              ]
+            },
+            {
+              "kind": "report_sort",
+              "name": "MEDICAL FORM NEEDED REPORT",
+              "by": [
+                {
+                  "field": "DATE OF BIRTH"
+                }
+              ],
+              "allow_record_source_order": true
+            },
+            {
+              "kind": "query_result",
+              "query": "MEDICAL FORM NEEDED",
+              "first_row": {
+                "FIRST NAME": "Leo"
+              },
+              "last_row": {
+                "FIRST NAME": "Faisal"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your report does not show only the 3 query fields, with Leo first and Faisal last.",
+        "how_to_improve": "Base the report on the MEDICAL FORM NEEDED query and show only its three fields."
+      }
+    ]
+  }
+}

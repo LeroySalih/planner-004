@@ -1,0 +1,1239 @@
+{
+  "1a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Palm Grove Vets – Appointments"
+          },
+          "expect": {
+            "fore_colour": "white",
+            "background": "dark",
+            "one_line": true
+          }
+        },
+        "why_not_awarded": "Your form title is missing, is not \"Palm Grove Vets – Appointments\" in the Form Header, or is not white text on a dark background on one line.",
+        "how_to_improve": "Put a label with the title Palm Grove Vets – Appointments in the Form Header, make its text white, give the header a dark back colour and make the label wide enough for one line."
+      }
+    ]
+  },
+  "1b": {
+    "points": [
+      {
+        "id": "header-height",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "header",
+          "height_cm": 2
+        },
+        "why_not_awarded": "Your Form Header is not 2 cm high.",
+        "how_to_improve": "Select the Form Header bar, open the Property Sheet and set Height to 2 cm."
+      }
+    ]
+  },
+  "1c": {
+    "points": [
+      {
+        "id": "date-time",
+        "marks": 1,
+        "check": {
+          "kind": "any",
+          "checks": [
+            {
+              "kind": "control",
+              "object": "form",
+              "name": "APPOINTMENT FORM",
+              "section": "header",
+              "select": {
+                "type": "text_box",
+                "control_source": "=Now()"
+              },
+              "expect": {
+                "format_in": [
+                  "",
+                  "General Date"
+                ]
+              }
+            },
+            {
+              "kind": "all",
+              "checks": [
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "APPOINTMENT FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Date()"
+                  }
+                },
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "APPOINTMENT FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Time()"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "There is no automatic date and time in your Form Header.",
+        "how_to_improve": "In Design view use Header/Footer > Date and Time and tick both the date and the time."
+      }
+    ]
+  },
+  "1d": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "footer",
+          "select": {
+            "type": "image",
+            "picture": "PALM GROVE LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "centre"
+            }
+          }
+        },
+        "why_not_awarded": "Your logo is not in the Form Footer, or it is not centred.",
+        "how_to_improve": "Insert the logo in the Form Footer and move it to the middle of the form's width."
+      }
+    ]
+  },
+  "1e": {
+    "points": [
+      {
+        "id": "heading-font",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "APPOINTMENT ID",
+              "PET ID",
+              "APPOINTMENT DATE",
+              "REASON",
+              "VET",
+              "COST",
+              "PAID"
+            ]
+          },
+          "expect": {
+            "font_class": "serif",
+            "font_size": 14
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not all of your field heading labels are a serif font, size 14.",
+        "how_to_improve": "Select every field heading label and set the font to a serif font, size 14."
+      }
+    ]
+  },
+  "1f": {
+    "points": [
+      {
+        "id": "heading-border",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "APPOINTMENT ID",
+              "PET ID",
+              "APPOINTMENT DATE",
+              "REASON",
+              "VET",
+              "COST",
+              "PAID"
+            ]
+          },
+          "expect": {
+            "border_style": "Transparent"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Some of your field heading labels still have a border.",
+        "how_to_improve": "Select every heading label and set Border Style to Transparent."
+      }
+    ]
+  },
+  "1g": {
+    "points": [
+      {
+        "id": "width",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "REASON",
+              "VET"
+            ]
+          },
+          "expect": {
+            "width_cm": 4
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your REASON and VET boxes are not both 4 cm wide.",
+        "how_to_improve": "Select the REASON and VET boxes and set Width to 4 cm in the Property Sheet."
+      }
+    ]
+  },
+  "1h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "REASON",
+              "VET"
+            ]
+          },
+          "expect": {
+            "align": "Center"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your REASON and VET boxes are not both centred.",
+        "how_to_improve": "Select the REASON and VET boxes (not their labels) and set Text Align to Center."
+      }
+    ]
+  },
+  "1i": {
+    "points": [
+      {
+        "id": "detail-colour",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "detail",
+          "back_colour": "pale"
+        },
+        "why_not_awarded": "Your Detail section is not a pale colour (it is white or too dark).",
+        "how_to_improve": "Select the Detail bar and set Back Color to a pale colour that is not white."
+      }
+    ]
+  },
+  "1j": {
+    "points": [
+      {
+        "id": "save-button",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "APPOINTMENT FORM",
+          "section": "footer",
+          "select": {
+            "type": "command_button",
+            "caption": "Save Record"
+          },
+          "expect": {
+            "has_action": true
+          }
+        },
+        "why_not_awarded": "There is no Save Record button in your Form Footer.",
+        "how_to_improve": "Use the Button wizard in the Form Footer and choose Record Operations > Save Record."
+      }
+    ]
+  },
+  "1k": {
+    "points": [
+      {
+        "id": "form-view",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Form view must show every heading and value in full: check the screenshot."
+        },
+        "why_not_awarded": "Some text is cut off in your form view.",
+        "how_to_improve": "Make the labels and boxes wide enough to show all the text, then check in form view."
+      }
+    ]
+  },
+  "2(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "APPOINTMENTS",
+          "in": "added",
+          "where": {
+            "PET ID": 12,
+            "APPOINTMENT DATE": {
+              "date": "22-03-2027"
+            },
+            "COST": 450
+          }
+        },
+        "why_not_awarded": "The new appointment (PET ID 12, 22/03/2027, cost 450) is not in your APPOINTMENTS table, or a value is wrong.",
+        "how_to_improve": "Open the form, go to a new record and enter PET ID 12, date 22/03/2027 and cost 450 exactly."
+      }
+    ]
+  },
+  "2(2)": {
+    "points": [
+      {
+        "id": "lists",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "record_exists",
+              "table": "APPOINTMENTS",
+              "in": "added",
+              "where": {
+                "PET ID": 12,
+                "REASON": "Dental",
+                "VET": {
+                  "fuzzy": "Dr Patel"
+                },
+                "PAID": false
+              }
+            },
+            {
+              "kind": "manual",
+              "reason": "The screenshot must show the record in form view."
+            }
+          ]
+        },
+        "why_not_awarded": "The new appointment does not have REASON Dental, VET Dr Patel and PAID not ticked, or the screenshot is not in form view.",
+        "how_to_improve": "Choose Dental and Dr Patel from the lists, leave PAID unticked, and take the screenshot in form view."
+      }
+    ]
+  },
+  "3(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "OWNERS",
+          "in": "added",
+          "where": {
+            "OWNER ID": {
+              "exact": "O026"
+            },
+            "FIRST NAME": {
+              "fuzzy": "Huda"
+            },
+            "SURNAME": {
+              "fuzzy": "Al-Dosari"
+            },
+            "MOBILE": {
+              "exact": "0559123456"
+            },
+            "AREA": {
+              "fuzzy": "Al Rakah"
+            }
+          }
+        },
+        "why_not_awarded": "The new owner O026 Huda Al-Dosari is not in your OWNERS table, or a value is wrong.",
+        "how_to_improve": "Open the OWNERS table in datasheet view and type O026, Huda, Al-Dosari, 0559123456, Al Rakah exactly."
+      }
+    ]
+  },
+  "3(2)": {
+    "points": [
+      {
+        "id": "datasheet",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "The record must be entered in the OWNERS table in datasheet view: check the screenshot."
+        },
+        "why_not_awarded": "Your screenshot does not show the record entered in the OWNERS table in datasheet view.",
+        "how_to_improve": "Enter the record in the OWNERS table's datasheet view and screenshot it there."
+      }
+    ]
+  },
+  "4": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "table_sort",
+          "table": "OWNERS",
+          "by": [
+            {
+              "field": "SURNAME"
+            }
+          ]
+        },
+        "why_not_awarded": "Your OWNERS table is not saved sorted A to Z on SURNAME.",
+        "how_to_improve": "Open OWNERS, click in SURNAME, choose Sort Ascending, then save the table."
+      }
+    ]
+  },
+  "5(1)": {
+    "points": [
+      {
+        "id": "tabular",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "form",
+              "name": "PETS LIST FORM",
+              "record_source": "PETS"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "form",
+              "name": "PETS LIST FORM",
+              "fields": [
+                "PET ID",
+                "OWNER ID",
+                "PET NAME",
+                "SPECIES",
+                "DATE OF BIRTH",
+                "MICROCHIPPED"
+              ]
+            },
+            {
+              "kind": "layout",
+              "object": "form",
+              "name": "PETS LIST FORM",
+              "layout": "tabular"
+            }
+          ]
+        },
+        "why_not_awarded": "Your PETS LIST FORM is not a tabular form with every PETS field.",
+        "how_to_improve": "Make the form with Form Wizard: choose every field from PETS and the Tabular layout."
+      }
+    ]
+  },
+  "5(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "PETS LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Palm Grove Vets – Pets"
+          }
+        },
+        "why_not_awarded": "The title Palm Grove Vets – Pets is not in your Form Header.",
+        "how_to_improve": "Put a label with the title Palm Grove Vets – Pets in the Form Header."
+      }
+    ]
+  },
+  "5(3)": {
+    "points": [
+      {
+        "id": "borders",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "PETS LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "PET ID",
+              "OWNER ID",
+              "PET NAME",
+              "SPECIES",
+              "DATE OF BIRTH",
+              "MICROCHIPPED"
+            ]
+          },
+          "expect": {
+            "border_style": "Solid",
+            "border_width_pt": 2
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label has a solid 2 pt border.",
+        "how_to_improve": "Select every heading label and set Border Style to Solid and Border Width to 2 pt."
+      }
+    ]
+  },
+  "6(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "MICROCHIP REMINDER",
+          "tables": [
+            "PETS"
+          ],
+          "fields_shown": [
+            "PET ID",
+            "PET NAME",
+            "OWNER ID"
+          ]
+        },
+        "why_not_awarded": "Your MICROCHIP REMINDER query does not use only PETS, or does not show only PET ID, PET NAME and OWNER ID in that order.",
+        "how_to_improve": "Use only the PETS table and show PET ID, PET NAME and OWNER ID, in that order."
+      }
+    ]
+  },
+  "6(2)": {
+    "points": [
+      {
+        "id": "species",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "MICROCHIP REMINDER",
+          "field": "SPECIES",
+          "accept": [
+            {
+              "op": "=",
+              "value": "Dog"
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have the criteria \"Dog\" for SPECIES.",
+        "how_to_improve": "Type \"Dog\" in the Criteria row under SPECIES."
+      }
+    ]
+  },
+  "6(3)": {
+    "points": [
+      {
+        "id": "microchipped",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "MICROCHIP REMINDER",
+          "field": "MICROCHIPPED",
+          "accept": [
+            {
+              "op": "=",
+              "value": false
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not have the criteria No for MICROCHIPPED.",
+        "how_to_improve": "Type No in the Criteria row under MICROCHIPPED."
+      }
+    ]
+  },
+  "6(4)": {
+    "points": [
+      {
+        "id": "dob",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "MICROCHIP REMINDER",
+          "field": "DATE OF BIRTH",
+          "accept": [
+            {
+              "op": "<",
+              "value": {
+                "date": "01-01-2020"
+              }
+            },
+            {
+              "op": "<=",
+              "value": {
+                "date": "31-12-2019"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your DATE OF BIRTH criteria do not find pets born before 2020.",
+        "how_to_improve": "Type <#01/01/2020# in the Criteria row under DATE OF BIRTH."
+      }
+    ]
+  },
+  "6(5)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "MICROCHIP REMINDER",
+              "sort": [
+                {
+                  "field": "DATE OF BIRTH"
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "MICROCHIP REMINDER",
+              "first_row": {
+                "PET NAME": "Buddy"
+              },
+              "last_row": {
+                "PET NAME": "Nala"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your MICROCHIP REMINDER query is not sorted ascending on DATE OF BIRTH, with Buddy first and Nala last.",
+        "how_to_improve": "Set the Sort row under DATE OF BIRTH to Ascending."
+      }
+    ]
+  },
+  "6(6)": {
+    "points": [
+      {
+        "id": "hidden",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "MICROCHIP REMINDER",
+              "hidden_fields_include": [
+                "DATE OF BIRTH"
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "MICROCHIP REMINDER",
+              "columns": [
+                "PET ID",
+                "PET NAME",
+                "OWNER ID"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "DATE OF BIRTH is shown in your query results.",
+        "how_to_improve": "Untick the Show box under DATE OF BIRTH so only three columns show."
+      }
+    ]
+  },
+  "7(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "UNPAID TREATMENTS",
+          "tables": [
+            "OWNERS",
+            "PETS",
+            "APPOINTMENTS"
+          ],
+          "fields_shown": [
+            "FIRST NAME",
+            "SURNAME",
+            "MOBILE",
+            "PET NAME",
+            "APPOINTMENT DATE",
+            "REASON",
+            "COST"
+          ]
+        },
+        "why_not_awarded": "Your UNPAID TREATMENTS query does not use all three tables, or does not show only the seven fields in order.",
+        "how_to_improve": "Add OWNERS, PETS and APPOINTMENTS and show only the seven fields the task lists, in that order."
+      }
+    ]
+  },
+  "7(2)": {
+    "points": [
+      {
+        "id": "reason",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "UNPAID TREATMENTS",
+          "field": "REASON",
+          "accept": [
+            {
+              "op": "in",
+              "values": [
+                "Dental",
+                "Surgery"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not find both Dental and Surgery.",
+        "how_to_improve": "Type \"Dental\" Or \"Surgery\" in the Criteria row under REASON."
+      }
+    ]
+  },
+  "7(3)": {
+    "points": [
+      {
+        "id": "cost",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "UNPAID TREATMENTS",
+          "field": "COST",
+          "accept": [
+            {
+              "op": ">",
+              "value": 150
+            },
+            {
+              "op": ">=",
+              "value": 150
+            }
+          ]
+        },
+        "why_not_awarded": "Your COST criteria are not >150.",
+        "how_to_improve": "Type >150 in the Criteria row under COST."
+      }
+    ]
+  },
+  "7(4)": {
+    "points": [
+      {
+        "id": "dates",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "UNPAID TREATMENTS",
+          "field": "APPOINTMENT DATE",
+          "accept": [
+            {
+              "op": "between",
+              "low": {
+                "date": "01-02-2027"
+              },
+              "high": {
+                "date": "31-03-2027"
+              }
+            },
+            [
+              {
+                "op": ">=",
+                "value": {
+                  "date": "01-02-2027"
+                }
+              },
+              {
+                "op": "<",
+                "value": {
+                  "date": "01-04-2027"
+                }
+              }
+            ],
+            [
+              {
+                "op": ">=",
+                "value": {
+                  "date": "01-02-2027"
+                }
+              },
+              {
+                "op": "<=",
+                "value": {
+                  "date": "31-03-2027"
+                }
+              }
+            ]
+          ]
+        },
+        "why_not_awarded": "Your APPOINTMENT DATE criteria do not cover 1 February to 31 March 2027.",
+        "how_to_improve": "Type Between #01/02/2027# And #31/03/2027# under APPOINTMENT DATE, on every criteria row."
+      }
+    ]
+  },
+  "7(5)": {
+    "points": [
+      {
+        "id": "paid",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_criterion",
+              "query": "UNPAID TREATMENTS",
+              "field": "PAID",
+              "accept": [
+                {
+                  "op": "=",
+                  "value": false
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "UNPAID TREATMENTS",
+              "row_count": {
+                "equals": 5
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your query does not give the 5 unpaid treatments: PAID is not No on every row, or other criteria are not repeated on the Or row.",
+        "how_to_improve": "Type No under PAID, and copy the date, COST and PAID criteria onto the Or row too."
+      }
+    ]
+  },
+  "7(6)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "UNPAID TREATMENTS",
+              "sort": [
+                {
+                  "field": "COST",
+                  "descending": true
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "UNPAID TREATMENTS",
+              "first_row": {
+                "PET NAME": "Leo",
+                "COST": 1940
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your UNPAID TREATMENTS query is not sorted descending on COST, with Leo 1940 first.",
+        "how_to_improve": "Set the Sort row under COST to Descending."
+      }
+    ]
+  },
+  "8a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Unpaid Treatments – February and March"
+          },
+          "expect": {
+            "font_class": "serif"
+          }
+        },
+        "why_not_awarded": "Your report title is missing, misspelt, or not in a serif font.",
+        "how_to_improve": "Put the title Unpaid Treatments – February and March in the Report Header and use a serif font such as Times New Roman."
+      }
+    ]
+  },
+  "8b": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "PALM GROVE LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "right",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not at the top right of your Report Header.",
+        "how_to_improve": "Insert the logo in the Report Header and move it to the top right."
+      }
+    ]
+  },
+  "8c": {
+    "points": [
+      {
+        "id": "paw",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "PAW PRINT"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "left",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The PAW PRINT image is not at the top left of your Report Header.",
+        "how_to_improve": "Insert the PAW PRINT image in the Report Header and move it to the top left."
+      }
+    ]
+  },
+  "8d": {
+    "points": [
+      {
+        "id": "company",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "header",
+          "contains": [
+            "Palm Grove Vets"
+          ]
+        },
+        "why_not_awarded": "Palm Grove Vets is not shown in your Report Header.",
+        "how_to_improve": "Add a label with Palm Grove Vets to the Report Header."
+      }
+    ]
+  },
+  "8e": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "UNPAID TREATMENTS REPORT",
+              "fields": [
+                "FIRST NAME",
+                "SURNAME",
+                "MOBILE",
+                "PET NAME",
+                "APPOINTMENT DATE",
+                "REASON",
+                "COST"
+              ],
+              "order": "left_to_right"
+            },
+            {
+              "kind": "layout",
+              "object": "report",
+              "name": "UNPAID TREATMENTS REPORT",
+              "layout": "tabular"
+            },
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "UNPAID TREATMENTS REPORT",
+              "orientation": "landscape"
+            }
+          ]
+        },
+        "why_not_awarded": "Your report does not show only the 7 query fields in order, in a tabular layout, in landscape.",
+        "how_to_improve": "Make the report from the query with all 7 fields in order, choose Tabular and Landscape."
+      }
+    ]
+  },
+  "8f": {
+    "points": [
+      {
+        "id": "order",
+        "marks": 1,
+        "check": {
+          "kind": "report_sort",
+          "name": "UNPAID TREATMENTS REPORT",
+          "by": [
+            {
+              "field": "COST",
+              "descending": true
+            }
+          ],
+          "allow_record_source_order": true
+        },
+        "why_not_awarded": "Your report records are not in descending order of COST.",
+        "how_to_improve": "In Group, Sort and Total add a sort on COST, largest to smallest."
+      }
+    ]
+  },
+  "8g": {
+    "points": [
+      {
+        "id": "headings",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "page_header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "FIRST NAME",
+              "SURNAME",
+              "MOBILE",
+              "PET NAME",
+              "APPOINTMENT DATE",
+              "REASON",
+              "COST"
+            ]
+          },
+          "expect": {
+            "font_class": "serif"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label is in a serif font.",
+        "how_to_improve": "Select every heading label in the Page Header and choose a serif font."
+      }
+    ]
+  },
+  "8h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ]
+          },
+          "expect": {
+            "align": "Left"
+          },
+          "match": "all"
+        },
+        "why_not_awarded": "Not every text box in the Detail section is aligned left.",
+        "how_to_improve": "Select every text box in the Detail section and set Text Align to Left."
+      }
+    ]
+  },
+  "8i": {
+    "points": [
+      {
+        "id": "footer",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "page_footer",
+          "contains": [
+            "Palm Grove Vets"
+          ],
+          "numbers_at_least": 2,
+          "contains_pupil_name": true
+        },
+        "why_not_awarded": "Your Page Footer does not show Palm Grove Vets, your name, your candidate number and the centre number.",
+        "how_to_improve": "Add a label to the Page Footer with Palm Grove Vets, your name, your candidate number and the centre number."
+      }
+    ]
+  },
+  "8j": {
+    "points": [
+      {
+        "id": "no-date",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID TREATMENTS REPORT",
+          "section": "any",
+          "select": {
+            "control_source_contains": [
+              "Now()",
+              "Date()",
+              "Time()",
+              "[Page]",
+              "[Pages]"
+            ]
+          },
+          "match": "none"
+        },
+        "why_not_awarded": "Your report still has a date or page number control.",
+        "how_to_improve": "In Design view delete the date and the page number text boxes."
+      }
+    ]
+  },
+  "8k": {
+    "points": [
+      {
+        "id": "print",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Print view: nothing truncated, one side of A4; check the screenshot."
+        },
+        "why_not_awarded": "Your report is cut off or runs onto a second page in print view.",
+        "how_to_improve": "Make the columns fit and check Print Preview shows one page."
+      }
+    ]
+  },
+  "9(1)": {
+    "points": [
+      {
+        "id": "columnar",
+        "marks": 1,
+        "check": {
+          "kind": "layout",
+          "object": "report",
+          "name": "MICROCHIP REMINDER REPORT",
+          "layout": "columnar"
+        },
+        "why_not_awarded": "Your MICROCHIP REMINDER REPORT is not columnar.",
+        "how_to_improve": "Make the report with Report Wizard and choose the Columnar layout."
+      }
+    ]
+  },
+  "9(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "MICROCHIP REMINDER REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Microchip Reminder"
+          }
+        },
+        "why_not_awarded": "The title Microchip Reminder is not in your Report Header.",
+        "how_to_improve": "Put the title Microchip Reminder in the Report Header."
+      }
+    ]
+  },
+  "9(3)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "MICROCHIP REMINDER REPORT",
+              "record_source": "MICROCHIP REMINDER"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "MICROCHIP REMINDER REPORT",
+              "fields": [
+                "PET ID",
+                "PET NAME",
+                "OWNER ID"
+              ]
+            },
+            {
+              "kind": "report_sort",
+              "name": "MICROCHIP REMINDER REPORT",
+              "by": [
+                {
+                  "field": "DATE OF BIRTH"
+                }
+              ],
+              "allow_record_source_order": true
+            },
+            {
+              "kind": "query_result",
+              "query": "MICROCHIP REMINDER",
+              "first_row": {
+                "PET NAME": "Buddy"
+              },
+              "last_row": {
+                "PET NAME": "Nala"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your report does not show only the 3 query fields with Buddy first and Nala last.",
+        "how_to_improve": "Base the report on the MICROCHIP REMINDER query and show only its three fields."
+      }
+    ]
+  }
+}

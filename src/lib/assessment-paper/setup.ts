@@ -3,7 +3,7 @@ import "server-only"
 import { z } from "zod"
 
 import { query } from "@/lib/db"
-import { isPracticalAssessmentType, isQuestionMarkedActivityType, normalizeActivityType } from "@/dino.config"
+import { isDatabaseAssessmentType, isPracticalAssessmentType, isQuestionMarkedActivityType, normalizeActivityType } from "@/dino.config"
 import { listHeldQuestionsToSend, listQuestionsAwaitingCheck, readAssessmentQuestions } from "@/lib/assessment-paper/store"
 import { countFrontSheetChecks, listUnmarkedScriptSubmissions } from "@/lib/assessment-paper/files"
 import { listUnmarkedPowerPointSubmissions } from "@/lib/powerpoint-assessment/files"
@@ -12,6 +12,7 @@ import { practicalBodySchema } from "@/lib/practical-assessment/types"
 import { MODEL_CATALOGUE, findCatalogueEntry, findOwnModelRoute, resolveModelRoute } from "@/lib/ai/model-routing"
 import { ASSESSMENT_TEXT_ANSWER_SURFACE, textAnswerRouteProblem, textRouteSurface } from "@/lib/assessment-paper/question-model-route"
 import { selectableQuestionModels } from "@/lib/assessment-paper/question-model"
+import { ruleCoverage, ruleMarkingMode } from "@/lib/database-assessment/rule-marking"
 import { AssessmentPaperActivityBodySchema, PRACTICAL_UPLOAD_SLOT_KINDS, type PracticalUploadSlot, uploadSlotSchema } from "@/types"
 
 // An assessment paper as the lesson editor and the teacher views show it: its
@@ -41,6 +42,8 @@ const QuestionSchema = z.object({
   evidence: z.array(z.unknown()).transform((sources) => sources as QuestionEvidence[]),
   /** The model that marks it (migration 148); null = the activity default. */
   markingModel: z.string().nullable(),
+  /** Database assessment: whether it has marking rules (migration 154). */
+  hasRules: z.boolean(),
   criteria: z.array(QuestionCriterionSchema),
 })
 
@@ -103,6 +106,20 @@ const SetupSchema = z.object({
   textQuestionMarkingModel: z.object({ provider: z.string(), model: z.string(), label: z.string() }).nullable(),
   /** Any practical assessment's files; null on an assessment paper. */
   powerpoint: PowerPointSetupSchema.nullable(),
+  /**
+   * Database assessments only: the rule marking mode and how many of the
+   * questions the AI marks have rules (labels of those without); null on
+   * other types.
+   */
+  ruleMarking: z
+    .object({
+      mode: z.enum(["off", "shadow", "on"]),
+      aiMarked: z.number().int(),
+      withRules: z.number().int(),
+      missing: z.array(z.string()),
+      text: z.string(),
+    })
+    .nullable(),
 })
 
 export type AssessmentPaperSetup = z.infer<typeof SetupSchema>
@@ -190,6 +207,7 @@ export async function readAssessmentPaperSetup(activityId: string): Promise<Asse
       dependsOn: q.dependsOnQuestionId ? labelOf.get(q.dependsOnQuestionId) ?? null : null,
       evidence: q.evidence ?? [],
       markingModel: q.markingModel,
+      hasRules: q.rules !== null,
       criteria: q.criteria.map((c) => ({
         successCriteriaId: c.successCriteriaId,
         description: descriptionOf.get(c.successCriteriaId) ?? "",
@@ -218,6 +236,7 @@ export async function readAssessmentPaperSetup(activityId: string): Promise<Asse
       : null,
     textQuestionMarkingModel: usableQuestionRoute ? modelLabel(usableQuestionRoute) : null,
     powerpoint,
+    ruleMarking: isDatabaseAssessmentType(row.type) ? ruleCoverage(questions, ruleMarkingMode(row.body_data)) : null,
   })
 }
 

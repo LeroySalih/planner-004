@@ -29,7 +29,12 @@
 //     "question_paper": "lessons/<lesson>/.../x.pdf", "mark_scheme": "lessons/<lesson>/x.pdf",
 //     "copy_mapping": "scripts/powerpoint-mappings/x.json",                   optional, used by the .sh
 //     "questions": [ { "label", "max_marks", "question_text", "mark_scheme", "marking",
-//                      "success_criteria_id", "evidence": [...] } ] }
+//                      "success_criteria_id", "evidence": [...], "rules": {...} } ] }
+//
+// A database assessment needs marking rules (src/lib/database-assessment/rules/)
+// on every question the AI marks: a question's "rules", else its entry in
+// scripts/database-assessments/rules/<spec name>.json (an object keyed by
+// label). Without them the spec stops, dry run or not, naming the questions.
 //
 // Paths are relative to the app's files directory. Image and activity file
 // names are read from the data activity's folder.
@@ -48,6 +53,8 @@ import { evidenceHeading, practicalBodyProblem, validateQuestionEvidence } from 
 import { practicalTypeConfig, type PracticalAssessmentType } from "@/lib/practical-assessment/types"
 import { checkEvidenceTemplate } from "@/lib/docx/evidence"
 import { createLocalStorageClient } from "@/lib/storage/local-storage"
+import { QuestionRulesSchema } from "@/lib/database-assessment/rules/schema"
+import { noRulesMessage } from "@/lib/database-assessment/rule-messages"
 
 const FILES_ROOT = "/app/files"
 
@@ -59,6 +66,7 @@ type SpecQuestion = {
   marking?: QuestionMarking
   success_criteria_id: string
   evidence: unknown[]
+  rules?: unknown
 }
 type Spec = {
   type?: PracticalAssessmentType
@@ -195,6 +203,35 @@ async function main() {
     problems.push(`evidence_template_file ${spec.evidence_template_file} is not in activity_files`)
   }
 
+  // Database assessments: marking rules for every question the AI marks.
+  const rulesFor = new Map<string, unknown>()
+  if (type === "database-assessment") {
+    const rulesFile = path.join(path.dirname(args.spec), "rules", path.basename(args.spec))
+    const fromFile = (await exists(rulesFile)) ? (JSON.parse(await readFile(rulesFile, "utf8")) as Record<string, unknown>) : {}
+    if (await exists(rulesFile)) out.rulesFile = rulesFile
+    const missingRules: string[] = []
+    for (const q of spec.questions) {
+      const rules = q.rules ?? fromFile[q.label] ?? null
+      if ((q.marking ?? "ai") === "teacher") continue
+      if (rules === null) {
+        missingRules.push(q.label)
+        continue
+      }
+      const parsed = QuestionRulesSchema.safeParse(rules)
+      if (!parsed.success) {
+        problems.push(`Question ${q.label}: its rules are not valid: ${parsed.error.issues[0]?.message ?? "unknown problem"}`)
+        continue
+      }
+      const total = parsed.data.points.reduce((sum, point) => sum + point.marks, 0)
+      if (total !== q.max_marks) problems.push(`Question ${q.label} is worth ${q.max_marks} but its rules give ${total}`)
+      rulesFor.set(q.label, parsed.data)
+    }
+    if (missingRules.length) {
+      problems.push(`${noRulesMessage(missingRules)} Add rules for each question (see docs) before you set up this assessment.`)
+    }
+    out.questionsWithRules = rulesFor.size
+  }
+
   out.questions = spec.questions.length
   out.marks = spec.questions.reduce((sum, q) => sum + q.max_marks, 0)
 
@@ -281,6 +318,7 @@ async function main() {
         marking: q.marking ?? "ai",
         dependsOn: null,
         evidence: q.evidence,
+        ...(rulesFor.has(q.label) ? { rules: rulesFor.get(q.label) } : {}),
         criteria: [{ successCriteriaId: q.success_criteria_id, maxMarks: q.max_marks }],
       })) as Parameters<typeof setAssessmentQuestions>[1])
     }

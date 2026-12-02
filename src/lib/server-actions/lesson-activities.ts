@@ -46,7 +46,10 @@ import { enqueueLessonMutationJob } from "@/lib/lesson-job-runner";
 import { requireRole } from "@/lib/auth";
 
 /** Set by the paper file upload and the fold, never by a body save. */
-const PAPER_OWNED_BODY_KEYS = ["questionPaperPath", "markSchemePath", "foldedFromAssessmentIds"] as const;
+// Set by their own paths, never by a body save: the paper files (their upload),
+// the fold marker (the fold) and a database assessment's rule marking mode
+// (setRuleMarkingMode, which checks every question has rules).
+const PAPER_OWNED_BODY_KEYS = ["questionPaperPath", "markSchemePath", "foldedFromAssessmentIds", "ruleMarking"] as const;
 
 /**
  * An assessment paper's or practical assessment's body as a body save leaves

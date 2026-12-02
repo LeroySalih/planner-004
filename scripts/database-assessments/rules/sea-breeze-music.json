@@ -1,0 +1,1297 @@
+{
+  "1a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Sea Breeze Music Academy – Lessons"
+          },
+          "expect": {
+            "fore_colour": "white",
+            "background": "dark",
+            "one_line": true
+          }
+        },
+        "why_not_awarded": "Your LESSON FORM title is missing, is not \"Sea Breeze Music Academy – Lessons\" in the Form Header, or is not white text on a dark background on one line.",
+        "how_to_improve": "Put a label with the title Sea Breeze Music Academy – Lessons in the Form Header, make its text white, give the header a dark back colour and make the label wide enough for one line."
+      }
+    ]
+  },
+  "1b": {
+    "points": [
+      {
+        "id": "header-height",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "header",
+          "height_cm": 2
+        },
+        "why_not_awarded": "The Form Header of your LESSON FORM is not 2 cm high.",
+        "how_to_improve": "Select the Form Header bar, open the Property Sheet and set Height to 2 cm."
+      }
+    ]
+  },
+  "1c": {
+    "points": [
+      {
+        "id": "date-time",
+        "marks": 1,
+        "check": {
+          "kind": "any",
+          "checks": [
+            {
+              "kind": "control",
+              "object": "form",
+              "name": "LESSON FORM",
+              "section": "header",
+              "select": {
+                "type": "text_box",
+                "control_source": "=Now()"
+              },
+              "expect": {
+                "format_in": [
+                  "",
+                  "General Date"
+                ]
+              }
+            },
+            {
+              "kind": "all",
+              "checks": [
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "LESSON FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Date()"
+                  }
+                },
+                {
+                  "kind": "control",
+                  "object": "form",
+                  "name": "LESSON FORM",
+                  "section": "header",
+                  "select": {
+                    "type": "text_box",
+                    "control_source": "=Time()"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "There is no automatic date and time in the Form Header of your LESSON FORM.",
+        "how_to_improve": "In Design view use Header/Footer > Date and Time and tick both the date and the time."
+      }
+    ]
+  },
+  "1d": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "footer",
+          "select": {
+            "type": "image",
+            "picture": "SEA BREEZE LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "centre"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not in the centre of the Form Footer of your LESSON FORM.",
+        "how_to_improve": "Insert the logo in the Form Footer and move it to the centre."
+      }
+    ]
+  },
+  "1e": {
+    "points": [
+      {
+        "id": "heading-font",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "LESSON ID",
+              "STUDENT ID",
+              "LESSON DATE",
+              "LESSON TYPE",
+              "TEACHER",
+              "FEE",
+              "PAID"
+            ]
+          },
+          "expect": {
+            "font_class": "serif",
+            "font_size": 14
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not all of the field heading labels on your LESSON FORM are a serif font, size 14.",
+        "how_to_improve": "Select every field heading label and set the font to a serif font, size 14."
+      }
+    ]
+  },
+  "1f": {
+    "points": [
+      {
+        "id": "heading-border",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "detail",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "LESSON ID",
+              "STUDENT ID",
+              "LESSON DATE",
+              "LESSON TYPE",
+              "TEACHER",
+              "FEE",
+              "PAID"
+            ]
+          },
+          "expect": {
+            "border_style": "Transparent"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Some of the field heading labels on your LESSON FORM still have a border.",
+        "how_to_improve": "Select every heading label and set Border Style to Transparent."
+      }
+    ]
+  },
+  "1g": {
+    "points": [
+      {
+        "id": "width",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "LESSON TYPE",
+              "TEACHER"
+            ]
+          },
+          "expect": {
+            "width_cm": 4
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your LESSON TYPE and TEACHER boxes are not both 4 cm wide.",
+        "how_to_improve": "Select the LESSON TYPE and TEACHER boxes and set Width to 4 cm in the Property Sheet."
+      }
+    ]
+  },
+  "1h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ],
+            "control_source_in": [
+              "LESSON TYPE",
+              "TEACHER"
+            ]
+          },
+          "expect": {
+            "align": "Center"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Your LESSON TYPE and TEACHER boxes are not both centred.",
+        "how_to_improve": "Select the LESSON TYPE and TEACHER boxes (not their labels) and set Text Align to Center."
+      }
+    ]
+  },
+  "1i": {
+    "points": [
+      {
+        "id": "detail-colour",
+        "marks": 1,
+        "check": {
+          "kind": "section",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "detail",
+          "back_colour": "pale"
+        },
+        "why_not_awarded": "The Detail section of your LESSON FORM is not a pale colour (it is white or too dark).",
+        "how_to_improve": "Select the Detail bar and set Back Color to a pale colour that is not white."
+      }
+    ]
+  },
+  "1j": {
+    "points": [
+      {
+        "id": "save-button",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "LESSON FORM",
+          "section": "footer",
+          "select": {
+            "type": "command_button",
+            "caption": "Save Record"
+          },
+          "expect": {
+            "has_action": true
+          }
+        },
+        "why_not_awarded": "There is no Save Record button in the Form Footer of your LESSON FORM.",
+        "how_to_improve": "Use the Button wizard in the Form Footer and choose Record Operations > Save Record."
+      }
+    ]
+  },
+  "1k": {
+    "points": [
+      {
+        "id": "form-view",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Form view must show every heading and value in full: check the screenshot."
+        },
+        "why_not_awarded": "Some text is cut off in your LESSON FORM in form view.",
+        "how_to_improve": "Make the labels and boxes wide enough to show all the text, then check in form view."
+      }
+    ]
+  },
+  "2(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "LESSONS",
+          "in": "added",
+          "where": {
+            "STUDENT ID": 14,
+            "LESSON DATE": {
+              "date": "20-01-2027"
+            },
+            "FEE": 300
+          }
+        },
+        "why_not_awarded": "The new lesson for STUDENT ID 14 on 20/01/2027 with FEE 300 is not in your LESSONS table, or a value is wrong.",
+        "how_to_improve": "Use LESSON FORM to add a new record with STUDENT ID 14, LESSON DATE 20/01/2027 and FEE 300."
+      }
+    ]
+  },
+  "2(2)": {
+    "points": [
+      {
+        "id": "lists",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "record_exists",
+              "table": "LESSONS",
+              "in": "added",
+              "where": {
+                "LESSON TYPE": {
+                  "fuzzy": "Exam Prep"
+                },
+                "TEACHER": {
+                  "fuzzy": "Ms Reem"
+                },
+                "PAID": false
+              }
+            },
+            {
+              "kind": "manual",
+              "reason": "The screenshot must show the record in form view."
+            }
+          ]
+        },
+        "why_not_awarded": "The new lesson does not have LESSON TYPE Exam Prep, TEACHER Ms Reem and PAID not ticked, or the screenshot is not in form view.",
+        "how_to_improve": "Choose Exam Prep and Ms Reem from the lists, leave PAID unticked, and take the screenshot in form view."
+      }
+    ]
+  },
+  "3(1)": {
+    "points": [
+      {
+        "id": "record",
+        "marks": 1,
+        "check": {
+          "kind": "record_exists",
+          "table": "FAMILIES",
+          "in": "added",
+          "where": {
+            "FAMILY ID": {
+              "exact": "F026"
+            },
+            "FIRST NAME": {
+              "fuzzy": "Noura"
+            },
+            "SURNAME": {
+              "fuzzy": "Al-Anazi"
+            },
+            "MOBILE": {
+              "exact": "0561239874"
+            },
+            "AREA": {
+              "fuzzy": "Al Faisaliyah"
+            }
+          }
+        },
+        "why_not_awarded": "The new family F026 Noura Al-Anazi is not in your FAMILIES table, or a value is wrong.",
+        "how_to_improve": "Open FAMILIES in datasheet view and type F026, Noura, Al-Anazi, 0561239874 and Al Faisaliyah exactly."
+      }
+    ]
+  },
+  "3(2)": {
+    "points": [
+      {
+        "id": "datasheet",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "The record must be entered in datasheet view: check the screenshot."
+        },
+        "why_not_awarded": "Your screenshot does not show the record entered in the FAMILIES table in datasheet view.",
+        "how_to_improve": "Enter the record in the FAMILIES table in datasheet view and take the screenshot there."
+      }
+    ]
+  },
+  "4": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "table_sort",
+          "table": "FAMILIES",
+          "by": [
+            {
+              "field": "SURNAME"
+            }
+          ]
+        },
+        "why_not_awarded": "Your FAMILIES table is not saved sorted A to Z on SURNAME.",
+        "how_to_improve": "Open FAMILIES, click in SURNAME, choose Sort Ascending, then save the table."
+      }
+    ]
+  },
+  "5(1)": {
+    "points": [
+      {
+        "id": "tabular",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "form",
+              "name": "STUDENTS LIST FORM",
+              "record_source": "STUDENTS"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "form",
+              "name": "STUDENTS LIST FORM",
+              "fields": [
+                "STUDENT ID",
+                "STUDENT NAME",
+                "INSTRUMENT",
+                "DATE OF BIRTH",
+                "OWN INSTRUMENT",
+                "FAMILY ID"
+              ]
+            },
+            {
+              "kind": "layout",
+              "object": "form",
+              "name": "STUDENTS LIST FORM",
+              "layout": "tabular"
+            }
+          ]
+        },
+        "why_not_awarded": "Your STUDENTS LIST FORM is not a tabular form with every STUDENTS field.",
+        "how_to_improve": "Make the form with Form Wizard: choose every field from STUDENTS and the Tabular layout."
+      }
+    ]
+  },
+  "5(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "STUDENTS LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Sea Breeze Music Academy – Students"
+          }
+        },
+        "why_not_awarded": "The title Sea Breeze Music Academy – Students is not in the Form Header of your STUDENTS LIST FORM.",
+        "how_to_improve": "Put a label with the title Sea Breeze Music Academy – Students in the Form Header."
+      }
+    ]
+  },
+  "5(3)": {
+    "points": [
+      {
+        "id": "borders",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "form",
+          "name": "STUDENTS LIST FORM",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "STUDENT ID",
+              "STUDENT NAME",
+              "INSTRUMENT",
+              "DATE OF BIRTH",
+              "OWN INSTRUMENT",
+              "FAMILY ID"
+            ]
+          },
+          "expect": {
+            "border_style": "Solid",
+            "border_width_pt": 2
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label on your STUDENTS LIST FORM has a solid 2 pt border.",
+        "how_to_improve": "Select every heading label and set Border Style to Solid and Border Width to 2 pt."
+      }
+    ]
+  },
+  "6(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "INSTRUMENT HIRE LIST",
+          "tables": [
+            "STUDENTS"
+          ],
+          "fields_shown": [
+            "STUDENT ID",
+            "STUDENT NAME",
+            "FAMILY ID"
+          ]
+        },
+        "why_not_awarded": "Your INSTRUMENT HIRE LIST query does not use only the STUDENTS table, or does not show only STUDENT ID, STUDENT NAME and FAMILY ID in that order.",
+        "how_to_improve": "Use only the STUDENTS table and show STUDENT ID, STUDENT NAME and FAMILY ID, in that order."
+      }
+    ]
+  },
+  "6(2)": {
+    "points": [
+      {
+        "id": "instrument",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "INSTRUMENT HIRE LIST",
+          "field": "INSTRUMENT",
+          "accept": [
+            {
+              "op": "=",
+              "value": {
+                "fuzzy": "Violin"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your INSTRUMENT HIRE LIST query does not have the criteria \"Violin\" for INSTRUMENT.",
+        "how_to_improve": "Type \"Violin\" in the Criteria row under INSTRUMENT."
+      }
+    ]
+  },
+  "6(3)": {
+    "points": [
+      {
+        "id": "own",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "INSTRUMENT HIRE LIST",
+          "field": "OWN INSTRUMENT",
+          "accept": [
+            {
+              "op": "=",
+              "value": false
+            }
+          ]
+        },
+        "why_not_awarded": "Your INSTRUMENT HIRE LIST query does not have the criteria No for OWN INSTRUMENT.",
+        "how_to_improve": "Type No in the Criteria row under OWN INSTRUMENT."
+      }
+    ]
+  },
+  "6(4)": {
+    "points": [
+      {
+        "id": "dob",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "INSTRUMENT HIRE LIST",
+          "field": "DATE OF BIRTH",
+          "accept": [
+            {
+              "op": ">",
+              "value": {
+                "date": "31-12-2014"
+              }
+            },
+            {
+              "op": ">=",
+              "value": {
+                "date": "01-01-2015"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your DATE OF BIRTH criteria do not find students born after 31/12/2014.",
+        "how_to_improve": "Type >#31/12/2014# in the Criteria row under DATE OF BIRTH."
+      }
+    ]
+  },
+  "6(5)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "INSTRUMENT HIRE LIST",
+              "sort": [
+                {
+                  "field": "DATE OF BIRTH",
+                  "descending": true
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "INSTRUMENT HIRE LIST",
+              "first_row": {
+                "STUDENT NAME": "Adam"
+              },
+              "last_row": {
+                "STUDENT NAME": "Joud"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your INSTRUMENT HIRE LIST query is not sorted descending on DATE OF BIRTH, with Adam first and Joud last.",
+        "how_to_improve": "Set the Sort row under DATE OF BIRTH to Descending."
+      }
+    ]
+  },
+  "6(6)": {
+    "points": [
+      {
+        "id": "hidden",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "INSTRUMENT HIRE LIST",
+              "hidden_fields_include": [
+                "DATE OF BIRTH"
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "INSTRUMENT HIRE LIST",
+              "columns": [
+                "STUDENT ID",
+                "STUDENT NAME",
+                "FAMILY ID"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "DATE OF BIRTH is shown in your INSTRUMENT HIRE LIST query results.",
+        "how_to_improve": "Untick the Show box under DATE OF BIRTH."
+      }
+    ]
+  },
+  "7(1)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "query_design",
+          "query": "UNPAID LESSONS",
+          "tables": [
+            "FAMILIES",
+            "STUDENTS",
+            "LESSONS"
+          ],
+          "fields_shown": [
+            "FIRST NAME",
+            "SURNAME",
+            "MOBILE",
+            "STUDENT NAME",
+            "LESSON DATE",
+            "LESSON TYPE",
+            "FEE"
+          ]
+        },
+        "why_not_awarded": "Your UNPAID LESSONS query does not use the three tables, or does not show only the 7 fields in order.",
+        "how_to_improve": "Add FAMILIES, STUDENTS and LESSONS and show only the 7 fields the task lists, in that order."
+      }
+    ]
+  },
+  "7(2)": {
+    "points": [
+      {
+        "id": "type",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "UNPAID LESSONS",
+          "field": "LESSON TYPE",
+          "accept": [
+            {
+              "op": "in",
+              "values": [
+                "Individual",
+                "Exam Prep"
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your UNPAID LESSONS query does not find both Individual and Exam Prep for LESSON TYPE.",
+        "how_to_improve": "Type \"Individual\" Or \"Exam Prep\" under LESSON TYPE."
+      }
+    ]
+  },
+  "7(3)": {
+    "points": [
+      {
+        "id": "fee",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "UNPAID LESSONS",
+          "field": "FEE",
+          "accept": [
+            {
+              "op": ">=",
+              "value": 250
+            }
+          ],
+          "rows": "any"
+        },
+        "why_not_awarded": "Your FEE criteria are not >=250, so a lesson costing 250 is missed.",
+        "how_to_improve": "Type >=250 in the Criteria row under FEE."
+      }
+    ]
+  },
+  "7(4)": {
+    "points": [
+      {
+        "id": "dates",
+        "marks": 1,
+        "check": {
+          "kind": "query_criterion",
+          "query": "UNPAID LESSONS",
+          "field": "LESSON DATE",
+          "accept": [
+            {
+              "op": "between",
+              "low": {
+                "date": "01-01-2027"
+              },
+              "high": {
+                "date": "31-01-2027"
+              }
+            },
+            [
+              {
+                "op": ">=",
+                "value": {
+                  "date": "01-01-2027"
+                }
+              },
+              {
+                "op": "<",
+                "value": {
+                  "date": "01-02-2027"
+                }
+              }
+            ],
+            [
+              {
+                "op": ">=",
+                "value": {
+                  "date": "01-01-2027"
+                }
+              },
+              {
+                "op": "<=",
+                "value": {
+                  "date": "31-01-2027"
+                }
+              }
+            ]
+          ],
+          "rows": "any"
+        },
+        "why_not_awarded": "Your LESSON DATE criteria do not cover 1 to 31 January 2027.",
+        "how_to_improve": "Type Between #01/01/2027# And #31/01/2027# under LESSON DATE."
+      }
+    ]
+  },
+  "7(5)": {
+    "points": [
+      {
+        "id": "paid",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_criterion",
+              "query": "UNPAID LESSONS",
+              "field": "PAID",
+              "accept": [
+                {
+                  "op": "=",
+                  "value": false
+                }
+              ]
+            },
+            {
+              "kind": "query_criterion",
+              "query": "UNPAID LESSONS",
+              "field": "FEE",
+              "accept": [
+                {
+                  "op": ">=",
+                  "value": 250
+                },
+                {
+                  "op": ">",
+                  "value": 250
+                }
+              ]
+            },
+            {
+              "kind": "query_criterion",
+              "query": "UNPAID LESSONS",
+              "field": "LESSON DATE",
+              "accept": [
+                {
+                  "op": "between",
+                  "low": {
+                    "date": "01-01-2027"
+                  },
+                  "high": {
+                    "date": "31-01-2027"
+                  }
+                },
+                [
+                  {
+                    "op": ">=",
+                    "value": {
+                      "date": "01-01-2027"
+                    }
+                  },
+                  {
+                    "op": "<",
+                    "value": {
+                      "date": "01-02-2027"
+                    }
+                  }
+                ],
+                [
+                  {
+                    "op": ">=",
+                    "value": {
+                      "date": "01-01-2027"
+                    }
+                  },
+                  {
+                    "op": "<=",
+                    "value": {
+                      "date": "31-01-2027"
+                    }
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        "why_not_awarded": "Your UNPAID LESSONS query does not have PAID No on every criteria row, or the date, FEE and PAID criteria are not repeated on the Or row.",
+        "how_to_improve": "Type No under PAID, and copy the date, FEE and PAID criteria onto the Or row too."
+      }
+    ]
+  },
+  "7(6)": {
+    "points": [
+      {
+        "id": "sort",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "query_design",
+              "query": "UNPAID LESSONS",
+              "sort": [
+                {
+                  "field": "LESSON DATE",
+                  "descending": false
+                }
+              ]
+            },
+            {
+              "kind": "query_result",
+              "query": "UNPAID LESSONS",
+              "first_row": {
+                "FIRST NAME": "Dana",
+                "SURNAME": "Wilson",
+                "LESSON DATE": {
+                  "date": "05-01-2027"
+                }
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your UNPAID LESSONS query is not sorted ascending on LESSON DATE, with Dana Wilson 05/01/2027 first.",
+        "how_to_improve": "Set the Sort row under LESSON DATE to Ascending."
+      }
+    ]
+  },
+  "8a": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Unpaid Lessons – January"
+          },
+          "expect": {
+            "font_class": "serif"
+          }
+        },
+        "why_not_awarded": "Your report title is missing, misspelt, or not in a serif font.",
+        "how_to_improve": "Put the title Unpaid Lessons – January in the Report Header and use a serif font."
+      }
+    ]
+  },
+  "8b": {
+    "points": [
+      {
+        "id": "logo",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "SEA BREEZE LOGO"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "left",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The logo is not at the top left of the Report Header of your UNPAID LESSONS REPORT.",
+        "how_to_improve": "Insert the logo in the Report Header and move it to the top left."
+      }
+    ]
+  },
+  "8c": {
+    "points": [
+      {
+        "id": "music-note",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "header",
+          "select": {
+            "type": "image",
+            "picture": "MUSIC NOTE"
+          },
+          "expect": {
+            "position": {
+              "horizontal": "right",
+              "vertical": "top"
+            }
+          }
+        },
+        "why_not_awarded": "The MUSIC NOTE image is not at the top right of the Report Header of your UNPAID LESSONS REPORT.",
+        "how_to_improve": "Insert the MUSIC NOTE image in the Report Header and move it to the top right."
+      }
+    ]
+  },
+  "8d": {
+    "points": [
+      {
+        "id": "company",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "header",
+          "contains": [
+            "Sea Breeze Music Academy"
+          ]
+        },
+        "why_not_awarded": "Sea Breeze Music Academy is not shown in the Report Header of your UNPAID LESSONS REPORT.",
+        "how_to_improve": "Add a label with Sea Breeze Music Academy to the Report Header."
+      }
+    ]
+  },
+  "8e": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "UNPAID LESSONS REPORT",
+              "fields": [
+                "FIRST NAME",
+                "SURNAME",
+                "MOBILE",
+                "STUDENT NAME",
+                "LESSON DATE",
+                "LESSON TYPE",
+                "FEE"
+              ],
+              "order": "left_to_right"
+            },
+            {
+              "kind": "layout",
+              "object": "report",
+              "name": "UNPAID LESSONS REPORT",
+              "layout": "tabular"
+            },
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "UNPAID LESSONS REPORT",
+              "orientation": "landscape"
+            }
+          ]
+        },
+        "why_not_awarded": "Your UNPAID LESSONS REPORT does not show only the 7 query fields in order, in a tabular layout, in landscape.",
+        "how_to_improve": "Make the report from the UNPAID LESSONS query with its 7 fields in order, Tabular and Landscape."
+      }
+    ]
+  },
+  "8f": {
+    "points": [
+      {
+        "id": "order",
+        "marks": 1,
+        "check": {
+          "kind": "report_sort",
+          "name": "UNPAID LESSONS REPORT",
+          "by": [
+            {
+              "field": "LESSON DATE",
+              "descending": false
+            }
+          ],
+          "allow_record_source_order": true
+        },
+        "why_not_awarded": "The records in your UNPAID LESSONS REPORT are not in ascending order of LESSON DATE.",
+        "how_to_improve": "Sort the query on LESSON DATE Ascending, or add this sort in Group, Sort and Total, and do not group."
+      }
+    ]
+  },
+  "8g": {
+    "points": [
+      {
+        "id": "headings",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "page_header",
+          "select": {
+            "type": "label",
+            "caption_in": [
+              "FIRST NAME",
+              "SURNAME",
+              "MOBILE",
+              "STUDENT NAME",
+              "LESSON DATE",
+              "LESSON TYPE",
+              "FEE"
+            ]
+          },
+          "expect": {
+            "font_class": "serif"
+          },
+          "match": "all",
+          "require_each": true
+        },
+        "why_not_awarded": "Not every field heading label in your UNPAID LESSONS REPORT is in a serif font.",
+        "how_to_improve": "Select every heading label in the Page Header and choose a serif font."
+      }
+    ]
+  },
+  "8h": {
+    "points": [
+      {
+        "id": "align",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "detail",
+          "select": {
+            "type": [
+              "text_box",
+              "combo_box"
+            ]
+          },
+          "expect": {
+            "align": "Left"
+          },
+          "match": "all"
+        },
+        "why_not_awarded": "Not every text box in the Detail section of your UNPAID LESSONS REPORT is aligned left.",
+        "how_to_improve": "Select every text box in the Detail section and set Text Align to Left."
+      }
+    ]
+  },
+  "8i": {
+    "points": [
+      {
+        "id": "footer",
+        "marks": 1,
+        "check": {
+          "kind": "section_text",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "page_footer",
+          "contains": [
+            "Sea Breeze Music Academy"
+          ],
+          "numbers_at_least": 2,
+          "contains_pupil_name": true
+        },
+        "why_not_awarded": "Your Page Footer does not show Sea Breeze Music Academy, your name, your candidate number and the centre number.",
+        "how_to_improve": "Add a label to the Page Footer with Sea Breeze Music Academy, your name, your candidate number and the centre number."
+      }
+    ]
+  },
+  "8j": {
+    "points": [
+      {
+        "id": "no-date",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "UNPAID LESSONS REPORT",
+          "section": "any",
+          "select": {
+            "control_source_contains": [
+              "Now()",
+              "Date()",
+              "Time()",
+              "[Page]",
+              "[Pages]"
+            ]
+          },
+          "match": "none"
+        },
+        "why_not_awarded": "Your UNPAID LESSONS REPORT still has a date or page number control.",
+        "how_to_improve": "In Design view delete the date and the page number text boxes."
+      }
+    ]
+  },
+  "8k": {
+    "points": [
+      {
+        "id": "print",
+        "marks": 1,
+        "check": {
+          "kind": "manual",
+          "reason": "Print view: nothing truncated (no #####), one side of A4; check the screenshot."
+        },
+        "why_not_awarded": "Your UNPAID LESSONS REPORT is cut off, shows #####, or runs onto a second page in print view.",
+        "how_to_improve": "Make the columns wide enough and check that Print Preview shows one page."
+      }
+    ]
+  },
+  "9(1)": {
+    "points": [
+      {
+        "id": "columnar",
+        "marks": 1,
+        "check": {
+          "kind": "layout",
+          "object": "report",
+          "name": "INSTRUMENT HIRE LIST REPORT",
+          "layout": "columnar"
+        },
+        "why_not_awarded": "Your INSTRUMENT HIRE LIST REPORT is not columnar.",
+        "how_to_improve": "Make the report with Report Wizard and choose the Columnar layout."
+      }
+    ]
+  },
+  "9(2)": {
+    "points": [
+      {
+        "id": "title",
+        "marks": 1,
+        "check": {
+          "kind": "control",
+          "object": "report",
+          "name": "INSTRUMENT HIRE LIST REPORT",
+          "section": "header",
+          "select": {
+            "type": "label",
+            "caption": "Instrument Hire List"
+          }
+        },
+        "why_not_awarded": "The title Instrument Hire List is not in the Report Header of your INSTRUMENT HIRE LIST REPORT.",
+        "how_to_improve": "Put the title Instrument Hire List in the Report Header."
+      }
+    ]
+  },
+  "9(3)": {
+    "points": [
+      {
+        "id": "fields",
+        "marks": 1,
+        "check": {
+          "kind": "all",
+          "checks": [
+            {
+              "kind": "object_design",
+              "object": "report",
+              "name": "INSTRUMENT HIRE LIST REPORT",
+              "record_source": "INSTRUMENT HIRE LIST"
+            },
+            {
+              "kind": "bound_fields",
+              "object": "report",
+              "name": "INSTRUMENT HIRE LIST REPORT",
+              "fields": [
+                "STUDENT ID",
+                "STUDENT NAME",
+                "FAMILY ID"
+              ]
+            },
+            {
+              "kind": "report_sort",
+              "name": "INSTRUMENT HIRE LIST REPORT",
+              "by": [
+                {
+                  "field": "DATE OF BIRTH",
+                  "descending": true
+                }
+              ],
+              "allow_record_source_order": true
+            },
+            {
+              "kind": "query_result",
+              "query": "INSTRUMENT HIRE LIST",
+              "first_row": {
+                "STUDENT NAME": "Adam"
+              },
+              "last_row": {
+                "STUDENT NAME": "Joud"
+              }
+            }
+          ]
+        },
+        "why_not_awarded": "Your INSTRUMENT HIRE LIST REPORT does not show only the 3 query fields, with Adam first and Joud last.",
+        "how_to_improve": "Base the report on the INSTRUMENT HIRE LIST query and show only its three fields."
+      }
+    ]
+  }
+}

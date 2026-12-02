@@ -958,6 +958,13 @@ export const DatabaseAssessmentActivityBodySchema = z
             .refine((name) => !/[\\/]/.test(name), "the starting database is an activity file name, with no folders")
             .refine((name) => /\.accdb$/i.test(name), "the starting database must be an .accdb file")
             .optional(),
+        /**
+         * Rule marking (migration 154): "off" (or absent), "shadow" (the
+         * questions' rules run beside the AI marker and are recorded) or "on"
+         * (a question whose rules decide every point is marked by them). Set
+         * only by setRuleMarkingMode, never by a body save.
+         */
+        ruleMarking: z.enum(["off", "shadow", "on"]).optional(),
         questionPaperPath: z.string().min(1).optional(),
         markSchemePath: z.string().min(1).optional(),
         /** Whether the pupil's feedback includes each question's mark scheme. Absent means yes. */

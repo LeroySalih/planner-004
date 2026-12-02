@@ -4,6 +4,7 @@ import { query, withDbClient } from "@/lib/db"
 import {
   PRACTICAL_ASSESSMENT_TYPES,
   isAssessmentPaperType,
+  isDatabaseAssessmentType,
   isPracticalAssessmentType,
   isQuestionMarkedActivityType,
   normalizeActivityType,
@@ -15,6 +16,7 @@ import { MODEL_CATALOGUE } from "@/lib/ai/model-routing"
 import { questionModelProblem } from "@/lib/assessment-paper/question-model"
 import { storeMarkRequest, type MarkRequestRecord } from "@/lib/assessment-paper/mark-reuse"
 import type { PracticalAssessmentType } from "@/lib/practical-assessment/types"
+import { QuestionRulesSchema, type QuestionRules } from "@/lib/database-assessment/rules/schema"
 
 // An assessment paper is marked question by question. Each question splits
 // its marks across the success criteria it tests (Q3 = 4 -> SC-A 2 + SC-B 2),
@@ -98,6 +100,8 @@ export interface AssessmentQuestion {
   evidence: QuestionEvidence[]
   /** The MODEL_CATALOGUE model that marks it (migration 148); null = the activity's route. */
   markingModel: string | null
+  /** Database assessment: the question's marking rules (migration 154); null = none. */
+  rules: QuestionRules | null
   criteria: AssessmentQuestionCriterion[]
 }
 
@@ -123,6 +127,13 @@ export interface AssessmentQuestionInput {
    * pictures (question-model.ts).
    */
   markingModel?: string | null
+  /**
+   * Database assessment only: the question's marking rules
+   * (src/lib/database-assessment/rules/, QuestionRulesSchema), or null for
+   * none. Omitted: unchanged (a new question gets none). Their points' marks
+   * must add up to maxMarks; a question the teacher marks takes none.
+   */
+  rules?: unknown
   criteria: Array<{ successCriteriaId: string; maxMarks: number }>
 }
 
@@ -156,10 +167,11 @@ async function readQuestions(db: Queryable, activityId: string): Promise<Assessm
     depends_on_question_id: string | null
     evidence: QuestionEvidence[] | null
     marking_model: string | null
+    rules: QuestionRules | null
     criteria: AssessmentQuestionCriterion[] | null
   }>(
     `select q.question_id, q.label, q.position, q.max_marks, q.question_text, q.mark_scheme,
-            q.marking, q.depends_on_question_id, q.evidence, q.marking_model,
+            q.marking, q.depends_on_question_id, q.evidence, q.marking_model, q.rules,
             (select jsonb_agg(jsonb_build_object(
                       'successCriteriaId', c.success_criteria_id,
                       'maxMarks', c.max_marks,
@@ -183,6 +195,7 @@ async function readQuestions(db: Queryable, activityId: string): Promise<Assessm
     dependsOnQuestionId: row.depends_on_question_id,
     evidence: row.evidence ?? [],
     markingModel: row.marking_model,
+    rules: row.rules ?? null,
     criteria: row.criteria ?? [],
   }))
 }
@@ -225,6 +238,18 @@ function validateQuestions(questions: AssessmentQuestionInput[]): AssessmentQues
     }
     const markingModel = question.markingModel === undefined ? undefined : question.markingModel?.trim() || null
 
+    let rules: QuestionRules | null | undefined
+    if (question.rules === undefined || question.rules === null) rules = question.rules
+    else {
+      const parsed = QuestionRulesSchema.safeParse(question.rules)
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0]
+        const where = issue?.path.length ? ` at ${issue.path.join(".")}` : ""
+        throw new Error(`Question "${label}": its rules are not valid${where}: ${issue?.message ?? "unknown problem"}.`)
+      }
+      rules = parsed.data
+    }
+
     if (!Number.isInteger(question.maxMarks) || question.maxMarks < 1) {
       throw new Error(`Question "${label}" must be worth a whole number of marks, at least 1.`)
     }
@@ -250,8 +275,54 @@ function validateQuestions(questions: AssessmentQuestionInput[]): AssessmentQues
       )
     }
 
-    return { ...question, label, dependsOn, markingModel }
+    return { ...question, label, dependsOn, markingModel, rules }
   })
+}
+
+/**
+ * Each question's rules once saved (the input's, else the stored ones),
+ * checked against the question as it will be: rules only on a database
+ * assessment, never on a question the teacher marks, and their points' marks
+ * add up to the question's marks. Stored rules (not given) on a question now
+ * marked by the teacher are cleared: the teacher chose to mark it. Throws
+ * every problem at once; returns the labels whose stored rules go.
+ */
+async function checkQuestionRules(
+  client: Queryable,
+  activityId: string,
+  type: string | null,
+  questions: AssessmentQuestionInput[],
+): Promise<Set<string>> {
+  const { rows: stored } = await client.query<{ label: string; marking: QuestionMarking; rules: QuestionRules | null }>(
+    "select label, marking, rules from activity_questions where activity_id = $1",
+    [activityId],
+  )
+  const byLabel = new Map(stored.map((row) => [row.label, row]))
+  const problems: string[] = []
+  const cleared = new Set<string>()
+  for (const question of questions) {
+    const given = question.rules !== undefined
+    const rules = (given ? question.rules : byLabel.get(question.label)?.rules ?? null) as QuestionRules | null
+    if (rules === null) continue
+    if (!isDatabaseAssessmentType(type)) {
+      problems.push(`Question "${question.label}": marking rules are for database assessments only.`)
+      continue
+    }
+    const marking = question.marking ?? byLabel.get(question.label)?.marking ?? "ai"
+    if (marking === "teacher") {
+      if (given) problems.push(`Question "${question.label}" is marked by the teacher, so it takes no marking rules.`)
+      else cleared.add(question.label)
+      continue
+    }
+    const total = rules.points.reduce((sum, point) => sum + point.marks, 0)
+    if (total !== question.maxMarks) {
+      problems.push(
+        `Question "${question.label}" is worth ${question.maxMarks} but its ${given ? "" : "stored "}marking rules give ${total}; they must add up${given ? "" : " (send new rules, or rules null to clear them)"}.`,
+      )
+    }
+  }
+  if (problems.length > 0) throw new Error(problems.join(" "))
+  return cleared
 }
 
 /**
@@ -365,6 +436,7 @@ export async function setAssessmentQuestions(
       }
       const evidence = await checkQuestionEvidence(client, activityId, activityRows[0], questions)
       await checkQuestionModels(client, activityId, activityRows[0].type, questions, evidence)
+      const clearedRules = await checkQuestionRules(client, activityId, activityRows[0].type, questions)
       // Locked up front, before any marks move, in the same order a marking
       // write takes them (submission first), so the two cannot deadlock.
       const { rows: submissions } = await client.query<{ submission_id: string }>(
@@ -410,23 +482,26 @@ export async function setAssessmentQuestions(
         const { rows: saved } = await client.query<{ question_id: string }>(
           `with upserted as (
              insert into activity_questions
-               (activity_id, label, position, max_marks, question_text, mark_scheme, marking, evidence, marking_model)
-             values ($1, $2, $3, $4, $5, $6, coalesce($7, 'ai'), coalesce($8::jsonb, '[]'::jsonb), $10::text)
+               (activity_id, label, position, max_marks, question_text, mark_scheme, marking, evidence, marking_model, rules)
+             values ($1, $2, $3, $4, $5, $6, coalesce($7, 'ai'), coalesce($8::jsonb, '[]'::jsonb), $10::text, $12::jsonb)
              on conflict (activity_id, label) do update
                set position = excluded.position, max_marks = excluded.max_marks,
                    question_text = excluded.question_text, mark_scheme = excluded.mark_scheme,
                    marking = coalesce($7, activity_questions.marking),
                    evidence = coalesce($8::jsonb, activity_questions.evidence),
                    marking_model = case when $9::boolean then $10::text else activity_questions.marking_model end,
+                   rules = case when $11::boolean then $12::jsonb else activity_questions.rules end,
                    updated_at = timezone('utc', now())
                where (activity_questions.position, activity_questions.max_marks,
                       activity_questions.question_text, activity_questions.mark_scheme,
-                      activity_questions.marking, activity_questions.evidence, activity_questions.marking_model)
+                      activity_questions.marking, activity_questions.evidence, activity_questions.marking_model,
+                      activity_questions.rules)
                      is distinct from (excluded.position, excluded.max_marks,
                                        excluded.question_text, excluded.mark_scheme,
                                        coalesce($7, activity_questions.marking),
                                        coalesce($8::jsonb, activity_questions.evidence),
-                                       case when $9::boolean then $10::text else activity_questions.marking_model end)
+                                       case when $9::boolean then $10::text else activity_questions.marking_model end,
+                                       case when $11::boolean then $12::jsonb else activity_questions.rules end)
              returning question_id
            )
            select question_id from upserted
@@ -444,6 +519,8 @@ export async function setAssessmentQuestions(
             question.evidence === undefined ? null : JSON.stringify(evidence[position]),
             question.markingModel !== undefined,
             question.markingModel ?? null,
+            question.rules !== undefined || clearedRules.has(question.label),
+            question.rules === undefined || question.rules === null ? null : JSON.stringify(question.rules),
           ],
         )
         const questionId = saved[0].question_id
@@ -1115,6 +1192,8 @@ export async function completeAssessmentQuestionMark(input: {
   markerEvidence?: { questionId: string; text: string | null }
   hold?: { questionId: string; reason: string }
   markRequest?: MarkRequestRecord | null
+  /** Database rule marking: the rules wrote these rows, so their stored result is marked applied (migration 154). */
+  ruleApplied?: { questionId: string; rulesHash: string }
 }): Promise<{ totals: AssessmentSubmissionTotals | null; complete: boolean; superseded?: boolean }> {
   return inTransaction(async (client) => {
     await lockAssessmentSubmission(client, input.submissionId)
@@ -1152,6 +1231,13 @@ export async function completeAssessmentQuestionMark(input: {
       )
     }
     if (input.markRequest) await storeMarkRequest(client, input.submissionId, input.markRequest)
+    if (input.ruleApplied) {
+      await client.query(
+        `update submission_question_rule_results set applied = true
+          where submission_id = $1 and question_id = $2 and rules_hash = $3`,
+        [input.submissionId, input.ruleApplied.questionId, input.ruleApplied.rulesHash],
+      )
+    }
     const complete = await closeAssessmentJob(client, input.submissionId, input.jobId)
     return { totals: await readTotals(client, input.submissionId), complete }
   })

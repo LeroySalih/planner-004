@@ -22,8 +22,9 @@ import {
 } from "@/lib/assessment-paper/store"
 import { finishPowerPointQuestionMark, markPowerPointQuestion, type PowerPointMarkContext } from "@/lib/powerpoint-assessment/marking"
 import { readPowerPointSubmission, type PowerPointReaders } from "@/lib/powerpoint-assessment/reading"
-import { isPracticalAssessmentType } from "@/dino.config"
+import { isDatabaseAssessmentType, isPracticalAssessmentType } from "@/dino.config"
 import { practicalTypeConfig } from "@/lib/practical-assessment/types"
+import { runQuestionRules, type RuleRun } from "@/lib/database-assessment/rule-marking"
 
 // The two queue jobs of a practical assessment (PowerPoint or database), as
 // an assessment paper's:
@@ -154,6 +155,12 @@ export async function runPowerPointReadJob(
  * switch on, the request is parked for a Message Batch (the job stays
  * 'processing'); its result comes back as `options.batch` and goes through
  * the same reply handling and store.
+ *
+ * A database assessment with rule marking (shadow or on) runs the question's
+ * rules first (rule-marking.ts), before any request is prepared or parked, so
+ * a batch reply never runs them again. On, with every point decided, the
+ * rules' rows are applied as the AI's would be and no model is called;
+ * otherwise the AI marks as before and its job row notes what the rules did.
  */
 export async function runPowerPointMarkJob(
   job: AssessmentJob & { questionId: string },
@@ -169,6 +176,36 @@ export async function runPowerPointMarkJob(
     if (marked.call) marked.call.request.batch = batchRecord(options.batch)
   } else {
     const { activityId, type } = await activityOf(job.submissionId)
+    // A crash in the rules never fails the job: the AI marks it as before.
+    let ruled: RuleRun | null = null
+    if (isDatabaseAssessmentType(type)) {
+      try {
+        ruled = await runQuestionRules(job, activityId)
+      } catch (error) {
+        await logQueueEvent("warn", "The rules could not run; marked by AI", {
+          submissionId: job.submissionId,
+          questionId: job.questionId,
+          error: error instanceof Error ? error.message : String(error),
+        })
+      }
+    }
+    if (ruled?.kind === "marked") {
+      await recordCall(job.jobId, ruled.call)
+      await logQueueEvent("info", `Marked by rules: question ${job.questionId} of ${labelOf(type)} submission ${job.submissionId}`, {
+        submissionId: job.submissionId,
+        questionId: job.questionId,
+        marksAwarded: ruled.result.awarded,
+        maxMarks: ruled.result.total,
+        durationMs: ruled.call.durationMs,
+      })
+      return completeAssessmentQuestionMark({
+        submissionId: job.submissionId,
+        jobId: job.jobId,
+        rows: ruled.rows,
+        markerEvidence: { questionId: job.questionId, text: ruled.markerEvidence },
+        ruleApplied: { questionId: job.questionId, rulesHash: ruled.call.request.rulesHash },
+      })
+    }
     // The question's own model, else the type's text-question route when the
     // question sends no pictures and that route has its own row (migration
     // 150), else the activity-wide route.
@@ -192,6 +229,7 @@ export async function runPowerPointMarkJob(
         provider: route.provider,
         model: route.model,
         effort: route.effort,
+        rules: ruled?.note ?? null,
       },
       call,
       { park: batchParkHook<PowerPointMarkContext>(route, job, "practical-mark", job.questionId) },

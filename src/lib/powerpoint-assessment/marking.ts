@@ -55,6 +55,7 @@ import {
   type MarkRequestRecord,
 } from "@/lib/assessment-paper/mark-reuse"
 import { createLocalStorageClient } from "@/lib/storage/local-storage"
+import type { RuleMarkNote } from "@/lib/database-assessment/rule-marking"
 import type { AiEffort, AiProvider, PracticalUploadSlot } from "@/types"
 
 // One marking call of a practical assessment (PowerPoint or database): one
@@ -113,6 +114,11 @@ export interface PowerPointMarkInput {
   provider: AiProvider
   model: string
   effort?: AiEffort | null
+  /**
+   * Database assessment with rule marking: what the question's rules did
+   * (rule-marking.ts), recorded on the job row. Never part of the request.
+   */
+  rules?: RuleMarkNote | null
 }
 
 export interface PowerPointMarkingCallRecord {
@@ -138,6 +144,8 @@ export interface PowerPointMarkingCallRecord {
     reused?: true
     /** The Message Batch it went by (message-batches.ts); absent on a direct call. */
     batch?: { id: string; submittedAt: string }
+    /** What the question's rules did before this call (database rule marking); absent when they did not run. */
+    rules?: RuleMarkNote
   }
   response: {
     marksAwarded: number
@@ -724,6 +732,8 @@ export interface PowerPointMarkContext {
   requestHash: string
   /** MARK_TEXT's holdForUnknown; absent on a batch item parked before it existed (then a hold counts). */
   holdForUnknown?: boolean
+  /** What the question's rules did before the call (database rule marking), for the job row. */
+  rules?: RuleMarkNote
 }
 
 export type PowerPointMarkResult = {
@@ -858,6 +868,7 @@ export async function markPowerPointQuestion(
     criteria: allocations,
     requestHash,
     holdForUnknown: text.holdForUnknown,
+    ...(input.rules ? { rules: input.rules } : {}),
   }
   // The same request already answered for this submission and question: its
   // stored answer goes through the same checks as a fresh reply, no call.
@@ -913,6 +924,7 @@ export function finishPowerPointQuestionMark(
         criteria,
         requestHash: context.requestHash,
         ...(reused ? { reused: true as const } : {}),
+        ...(context.rules ? { rules: context.rules } : {}),
       },
       response: {
         marksAwarded: recorded.reduce((sum, row) => sum + row.awarded, 0),

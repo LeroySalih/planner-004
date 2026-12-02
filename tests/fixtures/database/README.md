@@ -16,3 +16,6 @@ Copied as they were on 18-11-2026.
 
 `jetdb-0.4.0/` holds jetdb-cli 0.4.0's `form controls` and `form props`
 output for the model answer's two forms and two reports (see its README).
+
+The Palm Grove rules that `tests/database-assessment/rules.check.ts` runs on
+these two files are in `scripts/database-assessments/rules/palm-grove-vets.json`.

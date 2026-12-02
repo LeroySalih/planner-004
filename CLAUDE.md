@@ -898,10 +898,96 @@ below differ.
   scripts/database-assessments/*.json [--apply]` (spec `"type":
   "database-assessment"`, `starting_database_file`, read in the dry run;
   `--copy` is PowerPoint-only). Spec: `palm-grove-vets.json` (68 one-mark
-  questions).
+  questions). **New database assessments must include marking rules**: every
+  question the AI marks needs `rules` (in the spec, or in
+  `scripts/database-assessments/rules/<spec name>.json` keyed by label), or
+  the spec stops, dry run too, with "No rules provided for questions: …".
 - Tests: `tests/database-assessment/*.check.ts` (config, reader, design,
   describe, questions, evidence-doc, files, reading, marking, results,
-  pupil-view, editor, mcp).
+  pupil-view, editor, mcp, rules, query-runner, rule-marking).
+
+#### Rule marking
+
+A database assessment's questions can be marked by **rules** instead of a
+model (migration 154): points checked on the pupil's database by code. The
+rule language and evaluator are `src/lib/database-assessment/rules/`
+(`QuestionRulesSchema`, `evaluateQuestionRules`, each point pass / fail /
+undecided with a reason; saved queries run by `runSelectQuery`,
+`src/lib/accdb/query-runner.ts`); the marking side is
+`src/lib/database-assessment/rule-marking.ts`.
+
+- **Teacher decisions** (02-12-2026): a point the rules cannot decide sends
+  the question to the AI as now (never a hold); roll out in shadow first;
+  estimated checks (layout from positions, title on one line, Access
+  defaults) are accepted, a doubtful case near a limit is undecided; Claude
+  writes the rules from the mark schemes; process and screenshot points stay
+  with the AI (`{kind: "manual"}`, always undecided).
+- **Object names** (teacher decision, 02-12-2026): a rule's table, query,
+  form or report is found by its name (`databaseNameKey`), else by the one
+  object of that kind with a near spelling (`fuzzyEquals`), else by the one
+  object of that kind the pupil added (`changes.*Added`); none or several,
+  and it is missing as before. An object named (added: or nearly named) as
+  another object the activity's rules use (`RuleInput.ruleNames`, from
+  `ruleObjectNames` over every question) is that task's and never stands
+  in, nor does an Access temporary `~…` object, so the Task 9 report never
+  earns Task 8 marks. The teacher's reason names the stand-in. A
+  record source is compared with the stand-in's name. The checks of the name
+  itself (`table_exists`, `query_exists`, `object_exists`) take the name
+  only, so a wrong name still loses them (`objectByName`, `evaluate.ts`).
+- **Sort points follow the mark scheme** (teacher decision): where a
+  scheme names the first and/or last record of a sorted query or report
+  (6(5), 7(6), 9(3), Gulf Star 8f), the point also checks them
+  (`query_result` `first_row` / `last_row`); where it marks only the sort
+  (the other 8f), it does not. Task 4 (a table sort) stays a check of the
+  saved sort only, though its scheme names the first and last records.
+  Every one is a 1-mark question, so the records are part of that mark.
+  The runner gives `ties` per row
+  (`runSelectQuery`): a first or last record tied with others on the sort,
+  or in a query with no sort, passes only when every tied record matches,
+  fails when none does, else is undecided.
+- **Storage**: `activity_questions.rules` (jsonb, null = none), set through
+  `setAssessmentQuestions` (`rules`, omitted unchanged, null clears):
+  database assessments only, never on a teacher-marked question (stored rules
+  on a question changed to teacher-marked are cleared), the points' marks
+  add up to `max_marks` (a change of marks that leaves stored rules short is
+  refused). `submission_question_rule_results`: one row per submission and
+  question, the latest evaluation (`rules_hash`, `mode`, `result`,
+  `decided`, `awarded`, `applied`), replaced on every re-mark. Teacher-only.
+- **Modes**, `body_data.ruleMarking` (`DatabaseAssessmentActivityBodySchema`):
+  `off` (absent), `shadow`, `on`. Set only by `setRuleMarkingMode` (MCP
+  `set_assessment_activity_questions` `rule_marking`, the loader), never by
+  a body save (`PAPER_OWNED_BODY_KEYS`, MCP `OWN_PATH_BODY_KEYS`).
+  `shadow` / `on` are refused with "No rules provided for questions: …" while
+  a question the AI marks has none; a question whose points are all manual
+  counts as having rules.
+- **At mark time** (`runPowerPointMarkJob` → `runQuestionRules`, before any
+  request is prepared or parked, so never on a batch reply and once per job):
+  the snapshot and changes come from the stored `practical_submission_evidence`
+  (kind `database`, the accdb slot), which holds the whole snapshot. Shadow:
+  the result is stored and the AI marks as before (request bytes, mark reuse
+  and batches unchanged; the job row's `model_request.rules` says what the
+  rules found). On, every point decided: `ruleMarkRows` (passed marks fill
+  the criteria in order up to each allocation, the failed points' fixed
+  comments go on the criteria they would have filled), `ruleMarkerEvidence`
+  as `marker_evidence`, through `completeAssessmentQuestionMark` (teacher rows
+  kept, `ai_awarded` set), job row `marker: "rules"` + `rulesHash`, no usage,
+  no model call. On with an undecided point: AI, the log names the undecided
+  points. On with no rules: AI, log and job row "No rules provided for this
+  question; marked by AI".
+- **Privacy**: the pupil's name (for a `contains_pupil_name` check) is read
+  in-process only: never stored, logged or sent to a model.
+- **Coverage**: the lesson editor shows "Rules: n of m questions" and "Add
+  marking rules for each question" (`setup.ruleMarking`, `hasRules`); MCP
+  `get_assessment_activity` `rule_marking` and `has_rules`;
+  `get_assessment_activity_result` `rule_result` beside the AI's mark.
+- **Loader**: `scripts/load-database-rules.sh
+  scripts/database-assessments/rules/*.json [--apply] [--mode shadow|on|off]
+  [--activity-id <id>]` (dry run by default) finds each activity by title
+  ("Hand in <SLUG IN CAPITALS> database and EVIDENCE"), checks every label
+  exists, is not teacher-marked and adds up, writes the rules through
+  `setAssessmentQuestions`, then sets the mode. Rules files cover Section A;
+  while an activity still has Section B questions without rules, shadow/on
+  is refused. Prod needs migration 154.
 
 ### Pupil feedback and per-question flags (all question-marked types)
 

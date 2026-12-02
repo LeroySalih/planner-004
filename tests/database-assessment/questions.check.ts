@@ -250,6 +250,42 @@ async function main() {
     stored = await readAssessmentQuestions(activityId)
     check('nothing is written by a refused save', stored.length === 3 && evidenceOf('6b').includes('MICROCHIP'))
 
+    // --- Marking rules (migration 154) ------------------------------------------
+    const RULES = {
+      points: [{ id: 'p1', marks: 1, check: { kind: 'manual', reason: 'Screenshot.' }, why_not_awarded: 'You did not.', how_to_improve: 'Do it.' }],
+    }
+    const withRules = QUESTIONS.map((question) => (question.label === '6b' ? { ...question, rules: RULES } : question))
+    await setAssessmentQuestions(activityId, withRules)
+    stored = await readAssessmentQuestions(activityId)
+    const rulesOf = (label: string) => stored.find((question) => question.label === label)?.rules ?? null
+    check('rules save and read back', canon(rulesOf('6b')) === canon(RULES) && rulesOf('1a') === null, canon(rulesOf('6b')))
+    await setAssessmentQuestions(activityId, QUESTIONS)
+    stored = await readAssessmentQuestions(activityId)
+    check('rules are kept when omitted', canon(rulesOf('6b')) === canon(RULES))
+    ;[ok, detail] = await refused(
+      () => setAssessmentQuestions(activityId, QUESTIONS.map((question) => (question.label === '6b' ? { ...question, rules: { points: [] } } : question))),
+      /Question "6b": its rules are not valid/,
+    )
+    check('rules that do not parse are refused', ok, detail)
+    ;[ok, detail] = await refused(
+      () => setAssessmentQuestions(activityId, QUESTIONS.map((question) => (question.label === '1a' ? { ...question, rules: { points: [{ ...RULES.points[0], marks: 2 }] } } : question))),
+      /Question "1a" is worth 1 but its marking rules give 2; they must add up/,
+    )
+    check('rules whose marks do not add up are refused', ok, detail)
+    ;[ok, detail] = await refused(
+      () => setAssessmentQuestions(activityId, QUESTIONS.map((question) => (question.label === '6b' ? { ...question, maxMarks: 2, criteria: [{ successCriteriaId: B, maxMarks: 2 }] } : question))),
+      /Question "6b" is worth 2 but its stored marking rules give 1/,
+    )
+    check('a change of marks that leaves the stored rules short is refused', ok, detail)
+    ;[ok, detail] = await refused(
+      () => setAssessmentQuestions(activityId, QUESTIONS.map((question) => (question.label === '1a' ? { ...question, marking: 'teacher', rules: RULES } : question))),
+      /Question "1a" is marked by the teacher, so it takes no marking rules/,
+    )
+    check('rules on a teacher-marked question are refused', ok, detail)
+    await setAssessmentQuestions(activityId, QUESTIONS.map((question) => (question.label === '6b' ? { ...question, rules: null } : question)))
+    stored = await readAssessmentQuestions(activityId)
+    check('rules null clears them', rulesOf('6b') === null)
+
     // --- Slot changes ------------------------------------------------------------
     const slotChange = (after: unknown) => withDbClient(async (client) => {
       await client.query('begin')

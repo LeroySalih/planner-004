@@ -17,6 +17,7 @@ import {
   getAssessmentActivityResult,
   getPracticalAssessmentEvidence,
   handInPowerPointAssessmentForPupil,
+  setAssessmentActivityQuestions,
   toAssessmentQuestionInputs,
 } from '@/lib/mcp/assessment-activities'
 import type { McpCaller } from '@/lib/mcp/auth'
@@ -236,6 +237,28 @@ async function main() {
       canonical(d1?.evidence) === canonical(evidenceD1) && q1?.evidence?.length === 2
         && (q1.evidence[0] as { source: string }).source === 'database',
       JSON.stringify([d1?.evidence, q1?.evidence]))
+
+    // Marking rules through the tool input (a JSON string), coverage and the mode refused.
+    const RULES = { points: [{ id: 'shot', marks: 1, check: { kind: 'manual', reason: 'A screenshot.' }, why_not_awarded: 'No screenshot.', how_to_improve: 'Add it.' }] }
+    const withRulesInput = (rules: unknown) => AssessmentActivityQuestionsInput.parse(JSON.stringify([
+      { label: 'D1', max_marks: 1, mark_scheme: 'One mark for the added records.', criteria: [{ success_criteria_id: A, max_marks: 1 }] },
+      { label: '1', max_marks: 1, mark_scheme: 'One mark for the screenshot.', rules, criteria: [{ success_criteria_id: B, max_marks: 1 }] },
+    ]))
+    await setAssessmentQuestions(ACT, toAssessmentQuestionInputs(withRulesInput(JSON.stringify(RULES))))
+    overview = await getAssessmentActivity(ACT)
+    const ruleMarking = (overview as Record<string, any>).rule_marking
+    check('get_assessment_activity: has_rules per question and the rule coverage with its note',
+      (overview.questions.find((q) => q.label === '1') as Record<string, unknown>).has_rules === true
+        && (overview.questions.find((q) => q.label === 'D1') as Record<string, unknown>).has_rules === false
+        && ruleMarking?.mode === 'off' && ruleMarking.coverage === 'rules: 1 of 2 AI-marked questions'
+        && JSON.stringify(ruleMarking.missing) === '["D1"]' && /^No rules provided for questions: D1\. Add marking rules for each question/.test(ruleMarking.note)
+        && canonical(overview.questions.find((q) => q.label === 'D1')?.evidence) === canonical(evidenceD1),
+      JSON.stringify(ruleMarking))
+    ;[ok, detail] = await refused(() => setAssessmentActivityQuestions(ACT, undefined, { remark: false, ruleMarking: 'shadow' }), /^No rules provided for questions: D1\./)
+    check('rule_marking shadow is refused while a question has no rules', ok, detail)
+    await setAssessmentQuestions(ACT, toAssessmentQuestionInputs(withRulesInput(null)))
+    check('rules null through the tool input clears them', (await readAssessmentQuestions(ACT)).every((q) => q.rules === null))
+
     ;[ok, detail] = await refused(() => setAssessmentQuestions(ACT, toAssessmentQuestionInputs(AssessmentActivityQuestionsInput.parse([
       { label: 'D1', max_marks: 1, evidence: [{ source: 'presentation', slot: 'database' }], criteria: [{ success_criteria_id: A, max_marks: 1 }] },
       { label: '1', max_marks: 1, criteria: [{ success_criteria_id: B, max_marks: 1 }] },
