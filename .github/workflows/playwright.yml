@@ -8,19 +8,23 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v4
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 10
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
+        cache: pnpm
     
     - name: Assert secrets are present
       run: |
            [ -z "${{ secrets.TEACHER_EMAIL }}" ] && echo "TEACHER_EMAIL missing" && exit 1 || echo "✅ TEACHER_EMAIL present"
            [ -z "${{ secrets.TEACHER_PASSWORD }}" ] && echo "TEACHER_PASSWORD missing" && exit 1 || echo "✅ TEACHER_PASSWORD present"
     - name: Install dependencies
-      run: npm ci --force
+      run: pnpm install --frozen-lockfile
     - name: Create tests/.env.test from secrets
       run: |
           mkdir -p tests
@@ -35,9 +39,9 @@ jobs:
           BASE_URL=${{ vars.TEST_BASE_URL }}
           EOF
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      run: pnpm exec playwright install --with-deps
     - name: Run Playwright tests
-      run: npx playwright test
+      run: pnpm exec playwright test
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
