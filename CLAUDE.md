@@ -1264,6 +1264,10 @@ A new table holding a pupil's data needs a line in `MOVED_COLUMNS` or
 three lists. Logs carry user ids and counts only, never names or emails. Tests:
 `tests/pupil-merge/merge.check.ts`.
 
+To confirm a merge on a server: `bash scripts/check-pupil-merge.sh [<merged id> [<kept id>]]`
+(read-only; no id lists recent merges): per-account counts, pupil data still on
+the merged account, and PASS/FAIL checks. Ids and counts only.
+
 ## Email
 
 DINO sends email by SMTP through the owner's Gmail account
