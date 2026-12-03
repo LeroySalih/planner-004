@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowUpCircle, Plus, PowerOff, X } from "lucide-react"
+import { ArrowUpCircle, Plus, PowerOff, Users, X } from "lucide-react"
 import { toast } from "sonner"
 
 import type { Group } from "@/types"
@@ -11,6 +11,7 @@ import { createGroupAction, deactivateGroupsAction, promoteGroupsAction, updateG
 import { computePromotedGroupId } from "@/lib/groups/promote"
 import { GroupsFilterControls } from "./groups-filter-controls"
 import { GroupsList } from "./groups-list"
+import { MergePupilsDialog } from "./merge-pupils-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
@@ -58,6 +59,8 @@ export function GroupsPageClient({ groups: initialGroups, initialFilter, initial
   const [isPromoting, startPromoteTransition] = useTransition()
   const [isDeactivateOpen, setIsDeactivateOpen] = useState(false)
   const [isDeactivating, startDeactivateTransition] = useTransition()
+  const [isMergeOpen, setIsMergeOpen] = useState(false)
+  const isAdmin = currentProfile?.roles?.includes("admin") ?? false
 
   useEffect(() => {
     setFilter(initialFilter)
@@ -212,18 +215,34 @@ export function GroupsPageClient({ groups: initialGroups, initialFilter, initial
             <p className="text-sm text-slate-200">
               Use the filter to quickly jump to a group. Need a new class? Add it right from here.
             </p>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setIsCreateOpen(true)}
-              className="w-full sm:w-auto"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Add groups
-            </Button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {isAdmin ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setIsMergeOpen(true)}
+                  className="w-full sm:w-auto"
+                >
+                  <Users className="mr-2 h-4 w-4" />
+                  Merge pupil accounts
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setIsCreateOpen(true)}
+                className="w-full sm:w-auto"
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Add groups
+              </Button>
+            </div>
           </div>
         </div>
       </header>
+
+      {isAdmin ? <MergePupilsDialog open={isMergeOpen} onOpenChange={setIsMergeOpen} /> : null}
 
       {error ? (
         <div className="mt-6 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">

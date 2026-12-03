@@ -1230,6 +1230,40 @@ One-time install on prod (after `scripts/migrate.sh` has applied 145):
 * * * * * ~/planner-004/scripts/backup-on-request.sh >> ~/planner-004/backups/request.log 2>&1
 ```
 
+## Merging pupil accounts
+
+Admins merge duplicate pupil accounts from **Merge pupil accounts** on `/groups`
+(`merge-pupils-dialog.tsx`; actions in `server-actions/pupil-merge.ts`, admin
+only; store `src/lib/pupil-merge/store.ts`; migration 155
+`pupil_account_merges`). The dialog suggests active pupils who share a first
+and last name, or searches by name or email. The account to keep defaults to
+the one with the most sign-ins (`pupil_sign_in_history`), then the latest
+sign-in, then the most submissions (`chooseDefaultKeep`). Only two active,
+non-staff accounts can be merged, and an account is merged away once.
+
+`mergePupilAccounts` runs in one transaction with both profile rows locked:
+
+- **Submissions** move to the kept account. Where both did an activity, the
+  attempts are renumbered as one run: the account whose latest attempt is older
+  goes first, each account's own order kept, so the most recent work scores.
+  Flags on attempts that are no longer the latest are closed.
+- **Uploads**: `stored_files` rows in the merged account's folder
+  (`<lesson>/activities/<activity>/<email or user id>`) move to the kept
+  folder; disk files stay where they are (`stored_path` is unchanged). Two files
+  of the same name: the newer keeps it, the older gets the past-version stamp.
+  Submission bodies' paths follow.
+- **Other pupil data** moves by `MOVED_COLUMNS`; one-row-per-key tables
+  (`KEYED_COLUMNS`) keep the kept account's row where both have one. The
+  kept account joins the merged account's classes.
+- **The merged account goes dormant**: `profiles.active = false`, removed from
+  every class, its sessions, OAuth tokens and reset links deleted; its roles,
+  sign-in attempts and audit trails stay (`LEFT_COLUMNS`).
+
+A new table holding a pupil's data needs a line in `MOVED_COLUMNS` or
+`KEYED_COLUMNS`; the test fails on any foreign key to `profiles` in none of the
+three lists. Logs carry user ids and counts only, never names or emails. Tests:
+`tests/pupil-merge/merge.check.ts`.
+
 ## Email
 
 DINO sends email by SMTP through the owner's Gmail account

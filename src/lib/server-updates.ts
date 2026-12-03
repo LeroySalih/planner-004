@@ -549,3 +549,12 @@ export type { BackupRequest, BackupFile, BackupRequestStatus } from './backups/s
 export { sendTestEmailAction } from './server-actions/email'
 export { requestPasswordResetAction, resetPasswordAction } from './server-actions/password-reset'
 export type { ForgotPasswordState, ResetPasswordState } from './server-actions/password-reset'
+
+export {
+  mergePupilAccountsAction,
+  readLikelyDuplicatePupilsAction,
+  readPupilMergePreviewAction,
+  searchPupilsForMergeAction,
+} from './server-actions/pupil-merge'
+export type { PupilMergePreview } from './server-actions/pupil-merge'
+export type { MergeAccountSummary, MergeResult } from './pupil-merge/store'
